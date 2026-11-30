@@ -11,7 +11,10 @@ import { PaginationMetaDto } from './pagination-meta.dto';
  * @ApiPaginatedResponse(ItemDto) from src/common/decorators.
  */
 export class PaginatedResponseDto<T> {
-  // Typed per endpoint by @ApiPaginatedResponse(ItemDto)
+  // Generic placeholder for Swagger. The real item type is filled in per endpoint
+  // by @ApiPaginatedResponse(ItemDto). Must be explicit, otherwise the Swagger CLI
+  // plugin tries to infer T and crashes ("circular dependency ... data").
+  @ApiProperty({ type: 'array', items: { type: 'object' } })
   data!: T[];
 
   @ApiProperty({ type: PaginationMetaDto })

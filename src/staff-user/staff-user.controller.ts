@@ -24,11 +24,11 @@ import { CurrentUser, Roles } from 'src/auth/decorators';
 import {
   CreateStaffUserDto,
   GetStaffUsersQueryDto,
-  PaginatedStaffUsersResponseDto,
   StaffUserResponseDto,
   UpdateStaffUserDto,
 } from './dto';
-import { Idempotent } from 'src/common/decorators';
+import { ApiPaginatedResponse, Idempotent } from 'src/common/decorators';
+import { PaginatedResponseDto } from 'src/common/dto';
 
 @UseGuards(JwtAuthGuard, RolesGuard)
 @ApiTags('Staff Users')
@@ -63,13 +63,13 @@ export class StaffUserController {
     description:
       'Retrieves staff user records with optional filters for role, search query, and active status.',
   })
-  @ApiOkResponse({
-    type: PaginatedStaffUsersResponseDto,
-    description: 'Paginated staff list retrieved successfully.',
-  })
+  @ApiPaginatedResponse(
+    StaffUserResponseDto,
+    'Paginated staff list retrieved successfully.',
+  )
   async getAllStaff(
     @Query() queryDto: GetStaffUsersQueryDto,
-  ): Promise<PaginatedStaffUsersResponseDto> {
+  ): Promise<PaginatedResponseDto<StaffUserResponseDto>> {
     return this.staffUsersService.getAllStaff(queryDto);
   }
 

@@ -8,10 +8,11 @@ import {
 import { PrismaService } from 'src/prisma/prisma.service';
 import { Prisma } from 'src/generated/prisma/client';
 import * as argon from 'argon2';
+import { PaginatedResponseDto } from 'src/common/dto';
+import { getPaginationParams } from 'src/common/utils';
 import {
   CreateStaffUserDto,
   GetStaffUsersQueryDto,
-  PaginatedStaffUsersResponseDto,
   StaffUserResponseDto,
   UpdateStaffUserDto,
 } from './dto';
@@ -22,9 +23,6 @@ export class StaffUserService {
 
   constructor(private readonly prisma: PrismaService) {}
 
-  /**
-   * Create a new staff user record with Argon2 password hashing.
-   */
   async createStaffUser(
     createDto: CreateStaffUserDto,
   ): Promise<StaffUserResponseDto> {
@@ -32,8 +30,7 @@ export class StaffUserService {
       createDto;
 
     this.logger.log(`Creating new staff user with username: "${username}"`);
-
-    // Hash password using argon2
+    
     const password_hash = await argon.hash(password);
 
     try {
@@ -71,9 +68,6 @@ export class StaffUserService {
     }
   }
 
-  /**
-   * Find a staff user by ID.
-   */
   async getStaffByID(id: number): Promise<StaffUserResponseDto> {
     this.logger.log(`Fetching staff user by ID: ${id}`);
 
@@ -89,18 +83,18 @@ export class StaffUserService {
     return StaffUserResponseDto.fromEntity(staff);
   }
 
-  /**
-   * Retrieve paginated and indexed list of staff users.
-   */
   async getAllStaff(
     queryDto: GetStaffUsersQueryDto,
-  ): Promise<PaginatedStaffUsersResponseDto> {
-    const { page, limit, search, assigned_role, is_active } = queryDto;
-    this.logger.log(
-      `Fetching staff users - Page: \({page}, Limit:\){limit}, Search: "${search ?? ''}"`,
+  ): Promise<PaginatedResponseDto<StaffUserResponseDto>> {
+    const { search, assigned_role, is_active } = queryDto;
+    const { skip, take, page, limit } = getPaginationParams(
+      queryDto.page,
+      queryDto.limit,
     );
 
-    const skip = (page - 1) * limit;
+    this.logger.log(
+      `Fetching staff users - Page: ${page}, Limit: ${limit}, Search: "${search ?? ''}"`,
+    );
 
     const where: Prisma.StaffUserWhereInput = {};
 
@@ -125,18 +119,18 @@ export class StaffUserService {
         this.prisma.staffUser.findMany({
           where,
           skip,
-          take: limit,
+          take,
           orderBy: { id: 'asc' },
         }),
         this.prisma.staffUser.count({ where }),
       ]);
 
       this.logger.log(
-        `Retrieved \({staffList.length} staff users out of\){total} total records.`,
+        `Retrieved ${staffList.length} staff users out of ${total} total records.`,
       );
 
-      return PaginatedStaffUsersResponseDto.fromEntities(
-        staffList,
+      return PaginatedResponseDto.of(
+        staffList.map((staff) => StaffUserResponseDto.fromEntity(staff)),
         total,
         page,
         limit,
@@ -150,10 +144,6 @@ export class StaffUserService {
     }
   }
 
-  /**
-   * Update an existing staff user record.
-   * Hashes updated passwords using Argon2 when provided.
-   */
   async updateStaff(
     user: { id: number },
     id: number,
