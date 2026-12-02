@@ -200,4 +200,4 @@ Use the **Authorize** button in Swagger UI with a valid Bearer JWT token from `/
 
 ## Contributing
 
-Please read [CONTRIBUTING.md](https://www.google.com/search?q=./CONTRIBUTING.md) before creating branches or opening Pull Requests to ensure consistent code formatting, service naming conventions, and Prisma migration practices.
+Please read [CONTRIBUTING.md](https://github.com/RayEmanueleUntal/soft-eng-pos-api/blob/main/CONTRIBUTING.md) before creating branches or opening Pull Requests to ensure consistent code formatting, service naming conventions, and Prisma migration practices.
