@@ -44,30 +44,30 @@ services:
       - pos-network
 
   # --- NESTJS BACKEND API ---
-  # pos-api:
-  #   build:
-  #     context: .
-  #     dockerfile: Dockerfile.dev
-  #   container_name: pos-inventory-api
-  #   restart: unless-stopped
-  #   ports:
-  #     - '${API_PORT:-3000}:3000'
-  #   environment:
-  #     DATABASE_URL: 'postgresql://${DB_USER:-postgres}:${DB_PASSWORD:-pos_secure_pass_dev}@pos-db:5432/${DB_NAME:-pos_inventory_dev}?schema=public'
-  #     # REDIS_URL: ${REDIS_URL:-redis://pos-redis:6379}
-  #     REDISS_URL: 'redis://pos-redis:6379'
-  #     PORT: 3000
-  #     NODE_ENV: development
-  #   volumes:
-  #     - .:/usr/src/app
-  #     - /usr/src/app/node_modules
-  #   depends_on:
-  #     pos-db:
-  #       condition: service_healthy
-  #     pos-redis:
-  #       condition: service_healthy
-  #   networks:
-  #     - pos-network
+  pos-api:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: pos-inventory-api
+    restart: unless-stopped
+    ports:
+      - '${API_PORT:-3000}:3000'
+    environment:
+      DATABASE_URL: 'postgresql://${DB_USER:-postgres}:${DB_PASSWORD:-pos_secure_pass_dev}@pos-db:5432/${DB_NAME:-pos_inventory_dev}?schema=public'
+      # REDIS_URL: ${REDIS_URL:-redis://pos-redis:6379}
+      REDISS_URL: 'redis://pos-redis:6379'
+      PORT: 3000
+      NODE_ENV: development
+    volumes:
+      - .:/usr/src/app
+      - /usr/src/app/node_modules
+    depends_on:
+      pos-db:
+        condition: service_healthy
+      pos-redis:
+        condition: service_healthy
+    networks:
+      - pos-network
 
   # --- PRISMA STUDIO (Visual DB Explorer) ---
   prisma-studio:

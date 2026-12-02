@@ -70,7 +70,7 @@ export class CustomersController {
   ): Promise<CustomerResponseDto> {
     console.log(user.id);
     console.log(user.assigned_role);
-    console.log(user.username);
+    console.log(user!.username!);
     return this.customerService.createCustomer(
       user.id,
       user.assigned_role,
