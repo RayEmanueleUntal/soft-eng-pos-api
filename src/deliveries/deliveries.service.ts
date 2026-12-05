@@ -18,6 +18,7 @@ import {
 import { Prisma } from 'src/generated/prisma/client';
 import { POStatus, UnitOfMeasure } from 'src/generated/prisma/enums';
 import { SortOrder } from 'src/common/enums';
+import { getPaginationParams } from 'src/common/utils';
 
 @Injectable()
 export class DeliveriesService {
@@ -364,9 +365,10 @@ export class DeliveriesService {
   async findAll(
     query: GetDeliveriesQueryDto,
   ): Promise<PaginatedDeliveriesResponseDto> {
-    const page = query.page ?? 1;
-    const limit = query.limit ?? 10;
-    const skip = (page - 1) * limit;
+    const { skip, take, page, limit } = getPaginationParams(
+      query.page,
+      query.limit,
+    );
 
     const sortBy = query.sortBy ?? DeliverySortField.DELIVERY_DATE;
     const sortOrder = query.sortOrder ?? SortOrder.DESC;
@@ -390,7 +392,7 @@ export class DeliveriesService {
       this.prisma.delivery.findMany({
         where,
         skip,
-        take: limit,
+        take,
         orderBy,
         include: {
           staff: { select: { id: true, first_name: true, last_name: true } },

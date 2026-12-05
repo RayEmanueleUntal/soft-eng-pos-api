@@ -27,6 +27,7 @@ import { POStatus, UnitOfMeasure } from 'src/generated/prisma/enums';
 import { Prisma } from 'src/generated/prisma/client';
 import { PurchaseOrderNoDeliveriesException } from 'src/common/exceptions/procurement/purchase-order-no-deliveries.exception';
 import { SortOrder } from 'src/common/enums';
+import { getPaginationParams } from 'src/common/utils';
 
 @Injectable()
 export class PurchaseOrdersService {
@@ -302,9 +303,10 @@ export class PurchaseOrdersService {
   async getAllPurchaseOrders(
     query: GetPurchaseOrdersQueryDto,
   ): Promise<PaginatedPurchaseOrdersResponseDto> {
-    const page = query.page ?? 1;
-    const limit = query.limit ?? 10;
-    const skip = (page - 1) * limit;
+    const { skip, take, page, limit } = getPaginationParams(
+      query.page,
+      query.limit,
+    );
     const sortBy = query.sortBy ?? PurchaseOrderSortBy.ORDER_DATE;
     const sortOrder = query.sortOrder ?? SortOrder.DESC;
 
@@ -381,7 +383,7 @@ export class PurchaseOrdersService {
       this.prisma.purchaseOrder.findMany({
         where,
         skip,
-        take: limit,
+        take,
         orderBy,
         include: poInclude,
       }),
