@@ -3,9 +3,11 @@ import { PrismaService } from 'src/prisma/prisma.service';
 import {
   GetReceiptResponseDto,
   GetTransactionsQueryDto,
-  PaginatedTransactionsResponseDto,
+  TransactionListItemResponseDto,
 } from './dto';
 import { Prisma } from 'src/generated/prisma/client';
+import { PaginatedResponseDto } from 'src/common/dto';
+import { getPaginationParams } from 'src/common/utils';
 
 @Injectable()
 export class TransactionsService {
@@ -19,10 +21,8 @@ export class TransactionsService {
    */
   async getTransactions(
     queryDto: GetTransactionsQueryDto,
-  ): Promise<PaginatedTransactionsResponseDto> {
+  ): Promise<PaginatedResponseDto<TransactionListItemResponseDto>> {
     const {
-      page,
-      limit,
       search,
       status,
       transaction_type,
@@ -34,12 +34,14 @@ export class TransactionsService {
       includeReturns,
       includeExchanges,
     } = queryDto;
+    const { skip, take, page, limit } = getPaginationParams(
+      queryDto.page,
+      queryDto.limit,
+    );
 
     this.logger.log(
       `Fetching transactions - Page: ${page}, Limit: ${limit}, Search: "${search ?? ''}"`,
     );
-
-    const skip = (page - 1) * limit;
 
     // Build dynamic Prisma filter clause
     const where: Prisma.TransactionWhereInput = {};
@@ -92,7 +94,7 @@ export class TransactionsService {
         this.prisma.transaction.findMany({
           where,
           skip,
-          take: limit,
+          take,
           orderBy: {
             date: 'desc',
           },
@@ -147,8 +149,10 @@ export class TransactionsService {
         `Successfully retrieved ${transactions.length} transactions out of ${total} total records.`,
       );
 
-      return PaginatedTransactionsResponseDto.fromEntities(
-        transactions,
+      return PaginatedResponseDto.of(
+        transactions.map((transaction) =>
+          TransactionListItemResponseDto.fromEntity(transaction),
+        ),
         total,
         page,
         limit,
