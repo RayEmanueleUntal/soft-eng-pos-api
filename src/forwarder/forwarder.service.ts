@@ -4,7 +4,6 @@ import {
   CreateForwarderDto,
   ForwarderResponseDto,
   GetForwardersQueryDto,
-  PaginatedForwardersResponseDto,
   UpdateForwarderDto,
 } from './dto';
 import {
@@ -12,6 +11,8 @@ import {
   ForwarderNotFoundException,
 } from 'src/common/exceptions';
 import { Prisma } from 'src/generated/prisma/client';
+import { PaginatedResponseDto } from 'src/common/dto';
+import { getPaginationParams } from 'src/common/utils';
 
 @Injectable()
 export class ForwarderService {
@@ -59,9 +60,12 @@ export class ForwarderService {
    */
   async findAllForwarders(
     query: GetForwardersQueryDto,
-  ): Promise<PaginatedForwardersResponseDto> {
-    const { search, is_active, sortOrder, page = 1, limit = 20 } = query;
-    const skip = (page - 1) * limit;
+  ): Promise<PaginatedResponseDto<ForwarderResponseDto>> {
+    const { search, is_active, sortOrder } = query;
+    const { skip, take, page, limit } = getPaginationParams(
+      query.page,
+      query.limit,
+    );
 
     const where: any = {};
 
@@ -87,20 +91,17 @@ export class ForwarderService {
       this.prisma.forwarder.findMany({
         where,
         skip,
-        take: limit,
+        take,
         orderBy,
       }),
     ]);
 
-    return {
-      data: forwarders.map(ForwarderResponseDto.fromEntity),
-      meta: {
-        total,
-        page,
-        limit,
-        totalPages: Math.ceil(total / limit),
-      },
-    };
+    return PaginatedResponseDto.of(
+      forwarders.map((forwarder) => ForwarderResponseDto.fromEntity(forwarder)),
+      total,
+      page,
+      limit,
+    );
   }
 
   /**

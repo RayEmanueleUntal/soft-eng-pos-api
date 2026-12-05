@@ -31,10 +31,10 @@ import {
   CreateForwarderDto,
   ForwarderResponseDto,
   GetForwardersQueryDto,
-  PaginatedForwardersResponseDto,
   UpdateForwarderDto,
 } from './dto';
-import { Idempotent } from 'src/common/decorators';
+import { ApiPaginatedResponse, Idempotent } from 'src/common/decorators';
+import { PaginatedResponseDto } from 'src/common/dto';
 
 @ApiTags('Forwarders')
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -93,14 +93,14 @@ export class ForwarderController {
     description:
       'Returns forwarder profiles filtered by active state or search query.',
   })
-  @ApiOkResponse({
-    description: 'List of forwarders retrieved successfully.',
-    type: PaginatedForwardersResponseDto,
-  })
+  @ApiPaginatedResponse(
+    ForwarderResponseDto,
+    'List of forwarders retrieved successfully.',
+  )
   @ApiUnauthorizedResponse({ description: 'Missing or invalid JWT token.' })
   async findAllForwarders(
     @Query() query: GetForwardersQueryDto,
-  ): Promise<PaginatedForwardersResponseDto> {
+  ): Promise<PaginatedResponseDto<ForwarderResponseDto>> {
     return await this.forwarderService.findAllForwarders(query);
   }
 
