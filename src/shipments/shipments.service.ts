@@ -23,6 +23,7 @@ import {
   InvalidShipmentStatusTransitionException,
   ShipmentNotFoundException,
 } from 'src/common/exceptions';
+import { getPaginationParams } from 'src/common/utils';
 
 @Injectable()
 export class ShipmentsService {
@@ -232,9 +233,10 @@ export class ShipmentsService {
   async getActiveDeliveries(
     query: GetShipmentsQueryDto,
   ): Promise<PaginatedShipmentsResponseDto> {
-    const page = query.page ?? 1;
-    const limit = query.limit ?? 10;
-    const skip = (page - 1) * limit;
+    const { skip, take, page, limit } = getPaginationParams(
+      query.page,
+      query.limit,
+    );
 
     const where: Prisma.ShipmentWhereInput = {
       tracking_status: {
@@ -262,7 +264,7 @@ export class ShipmentsService {
       this.prisma.shipment.findMany({
         where,
         skip,
-        take: limit,
+        take,
         orderBy: { dispatch_date: 'asc' }, // Oldest first as specified in Use Case C
         include: this.defaultInclude,
       }),
@@ -289,9 +291,10 @@ export class ShipmentsService {
   async getDeliveryHistory(
     query: GetShipmentsQueryDto,
   ): Promise<PaginatedShipmentsResponseDto> {
-    const page = query.page ?? 1;
-    const limit = query.limit ?? 10;
-    const skip = (page - 1) * limit;
+    const { skip, take, page, limit } = getPaginationParams(
+      query.page,
+      query.limit,
+    );
 
     const where: Prisma.ShipmentWhereInput = {
       tracking_status: TrackingStatus.DELIVERED,
@@ -317,7 +320,7 @@ export class ShipmentsService {
       this.prisma.shipment.findMany({
         where,
         skip,
-        take: limit,
+        take,
         orderBy: { updatedAt: 'desc' },
         include: this.defaultInclude,
       }),
