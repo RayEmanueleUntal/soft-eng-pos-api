@@ -15,6 +15,7 @@ import {
 } from './dto';
 import { Prisma } from 'src/generated/prisma/client';
 import { SortOrder } from 'src/common/enums';
+import { getPaginationParams } from 'src/common/utils';
 
 @Injectable()
 export class SuppliersService {
@@ -70,15 +71,11 @@ export class SuppliersService {
   async findAll(
     query: GetSuppliersDto,
   ): Promise<PaginatedSuppliersResponseDto> {
-    const {
-      search,
-      is_active,
-      sort_by,
-      sort_order = SortOrder.ASC,
-      page = 1,
-      limit = 10,
-    } = query;
-    const skip = (page - 1) * limit;
+    const { search, is_active, sort_by, sort_order = SortOrder.ASC } = query;
+    const { skip, take, page, limit } = getPaginationParams(
+      query.page,
+      query.limit,
+    );
 
     const where: Prisma.SupplierWhereInput = {};
 
@@ -110,7 +107,7 @@ export class SuppliersService {
       this.prisma.supplier.findMany({
         where,
         skip,
-        take: limit,
+        take,
         orderBy,
       }),
       this.prisma.supplier.count({ where }),

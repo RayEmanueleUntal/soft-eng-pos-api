@@ -1,20 +1,7 @@
-import { ApiPropertyOptional } from '@nestjs/swagger';
-import { Type } from 'class-transformer';
-import { IsInt, IsOptional, Max, Min } from 'class-validator';
+import { PaginationQueryDto } from 'src/common/dto';
 
-export class GetCustomerPaymentsDto {
-  @ApiPropertyOptional({ example: 1, default: 1 })
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  page?: number = 1;
-
-  @ApiPropertyOptional({ example: 10, default: 10 })
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  @Max(100)
-  limit?: number = 10;
-}
+/**
+ * Query params for a wholesale customer's payment history.
+ * page (default 1) and limit (default 10, max 100) are inherited.
+ */
+export class GetCustomerPaymentsDto extends PaginationQueryDto {}

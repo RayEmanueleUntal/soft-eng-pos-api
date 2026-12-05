@@ -1,13 +1,7 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { Transform, Type } from 'class-transformer';
-import {
-  IsBoolean,
-  IsEnum,
-  IsInt,
-  IsOptional,
-  IsString,
-  Min,
-} from 'class-validator';
+import { Transform } from 'class-transformer';
+import { IsBoolean, IsEnum, IsOptional, IsString } from 'class-validator';
+import { PaginationQueryDto } from 'src/common/dto';
 import { SortOrder } from 'src/common/enums';
 
 export enum SupplierSortBy {
@@ -15,7 +9,9 @@ export enum SupplierSortBy {
   LEAD_TIME = 'lead_time_days',
 }
 
-export class GetSuppliersDto {
+export class GetSuppliersDto extends PaginationQueryDto {
+  // page (default 1) and limit (default 10, max 100) are inherited
+
   @ApiPropertyOptional({
     example: 'Hardware',
     description:
@@ -55,18 +51,4 @@ export class GetSuppliersDto {
   @IsOptional()
   @IsEnum(SortOrder)
   sort_order?: SortOrder = SortOrder.ASC;
-
-  @ApiPropertyOptional({ example: 1, default: 1 })
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  page?: number = 1;
-
-  @ApiPropertyOptional({ example: 10, default: 10 })
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  limit?: number = 10;
 }

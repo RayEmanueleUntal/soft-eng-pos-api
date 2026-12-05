@@ -29,6 +29,7 @@ import {
   WholesaleProfileNotFoundException,
 } from 'src/common/exceptions';
 import { SortOrder } from 'src/common/enums';
+import { getPaginationParams } from 'src/common/utils';
 
 @Injectable()
 export class CustomersService {
@@ -131,9 +132,11 @@ export class CustomersService {
       company_name,
       sortBy = CustomerSortBy.CREATED_AT,
       sortOrder = SortOrder.DESC,
-      page = 1,
-      limit = 10,
     } = queryDto;
+    const { skip, take, page, limit } = getPaginationParams(
+      queryDto.page,
+      queryDto.limit,
+    );
 
     this.logger.log(
       `User #${userId} requesting customer list (page=${page}, limit=${limit}, search="${search ?? ''}", type="${type ?? 'ALL'}", sortBy="${sortBy}", sortOrder="${sortOrder}")`,
@@ -190,7 +193,6 @@ export class CustomersService {
       andConditions.length > 0 ? { AND: andConditions } : {};
 
     const orderBy = this.buildCustomerOrderBy(sortBy, sortOrder);
-    const skip = (page - 1) * limit;
 
     // 3. Execute count and findMany in a transaction for accuracy
     const [total, customers] = await this.prisma.$transaction([
@@ -198,7 +200,7 @@ export class CustomersService {
       this.prisma.customer.findMany({
         where,
         skip,
-        take: limit,
+        take,
         orderBy,
         include: {
           wholesale: true,
@@ -613,7 +615,10 @@ export class CustomersService {
     customerId: number,
     queryDto: GetCustomerPaymentsDto,
   ): Promise<PaginatedCustomerPaymentsResponseDto> {
-    const { page = 1, limit = 10 } = queryDto;
+    const { skip, take, page, limit } = getPaginationParams(
+      queryDto.page,
+      queryDto.limit,
+    );
 
     // Verify wholesale account exists
     const wholesaleExists = await this.prisma.wholeSaleCustomer.findUnique({
@@ -624,8 +629,6 @@ export class CustomersService {
       throw new WholesaleProfileNotFoundException(customerId);
     }
 
-    const skip = (page - 1) * limit;
-
     const [total, payments] = await this.prisma.$transaction([
       this.prisma.customerPayment.count({
         where: { wholesaleCustId: customerId },
@@ -633,7 +636,7 @@ export class CustomersService {
       this.prisma.customerPayment.findMany({
         where: { wholesaleCustId: customerId },
         skip,
-        take: limit,
+        take,
         orderBy: { payment_date: 'desc' },
       }),
     ]);
