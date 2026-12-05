@@ -11,7 +11,8 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ProductsService } from './products.service';
-import { Idempotent } from 'src/common/decorators';
+import { ApiPaginatedResponse, Idempotent } from 'src/common/decorators';
+import { PaginatedResponseDto } from 'src/common/dto';
 import { CurrentUser, Roles } from 'src/auth/decorators';
 import { AssignedRole as Role } from 'src/generated/prisma/enums';
 import {
@@ -27,7 +28,7 @@ import {
 import {
   CreateProductDto,
   GetProductsDto,
-  PaginatedProductsResponseDto,
+  ProductItemResponseDto,
   ProductResponseDto,
   UpdateProductDto,
   DeleteProductResponseDto,
@@ -48,13 +49,13 @@ export class ProductsController {
   @ApiOperation({
     summary: 'Get all products from inventory based on the query parameters.',
   })
-  @ApiOkResponse({
-    description: 'Paginated list of product items successfully retrieved.',
-    type: PaginatedProductsResponseDto,
-  })
+  @ApiPaginatedResponse(
+    ProductItemResponseDto,
+    'Paginated list of product items successfully retrieved.',
+  )
   getProducts(
     @Query() productsDto: GetProductsDto,
-  ): Promise<PaginatedProductsResponseDto> {
+  ): Promise<PaginatedResponseDto<ProductItemResponseDto>> {
     return this.productsService.getProducts(productsDto);
   }
 

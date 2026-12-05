@@ -3,11 +3,13 @@ import { PrismaService } from 'src/prisma/prisma.service';
 import {
   CreateProductDto,
   GetProductsDto,
-  PaginatedProductsResponseDto,
+  ProductItemResponseDto,
   ProductResponseDto,
   ProductSortBy,
 } from './dto';
 import { DuplicateProductException } from 'src/common/exceptions';
+import { PaginatedResponseDto } from 'src/common/dto';
+import { getPaginationParams } from 'src/common/utils';
 import { Prisma } from 'src/generated/prisma/client';
 import { UomChangeRequiredException } from 'src/common/exceptions';
 import { UpdateProductDto } from './dto/request/update-product.dto';
@@ -27,7 +29,7 @@ export class ProductsService {
     */
   async getProducts(
     productsDto: GetProductsDto,
-  ): Promise<PaginatedProductsResponseDto> {
+  ): Promise<PaginatedResponseDto<ProductItemResponseDto>> {
     const {
       search,
       categoryId,
@@ -37,9 +39,11 @@ export class ProductsService {
       belowRop,
       sortBy = ProductSortBy.CREATED_AT,
       sortOrder = SortOrder.DESC,
-      page = 1,
-      limit = 15,
     } = productsDto;
+    const { skip, take, page, limit } = getPaginationParams(
+      productsDto.page,
+      productsDto.limit,
+    );
 
     this.logger.debug('Fetching products list', { filters: productsDto });
     const searchKeywords = search ? search.trim().split(/\s+/) : [];
@@ -84,21 +88,19 @@ export class ProductsService {
         ? [{ id: sortOrder }]
         : [{ [sortBy]: sortOrder }, { id: 'desc' }];
 
-    const skip = (page - 1) * limit;
-
     const [products, total] = await this.prisma.$transaction([
       this.prisma.product.findMany({
         where,
         skip,
-        take: limit,
+        take,
         orderBy,
         include: { bin_location: true, category: true, uoms: true },
       }),
       this.prisma.product.count({ where }),
     ]);
 
-    return PaginatedProductsResponseDto.fromEntities(
-      products,
+    return PaginatedResponseDto.of(
+      products.map((product) => ProductItemResponseDto.fromEntity(product)),
       total,
       page,
       limit,
