@@ -5,7 +5,6 @@ import { PaginationQueryDto } from 'src/common/dto';
 import { AssignedRole } from 'src/generated/prisma/enums';
 
 export class GetStaffUsersQueryDto extends PaginationQueryDto {
-
   @ApiPropertyOptional({
     description: 'Filter search by username, first name, or last name',
   })

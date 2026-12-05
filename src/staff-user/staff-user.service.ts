@@ -30,7 +30,7 @@ export class StaffUserService {
       createDto;
 
     this.logger.log(`Creating new staff user with username: "${username}"`);
-    
+
     const password_hash = await argon.hash(password);
 
     try {
