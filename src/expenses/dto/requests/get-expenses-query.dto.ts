@@ -1,35 +1,12 @@
 // File: src/expenses/dto/requests/get-expenses-query.dto.ts
 
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import {
-  IsEnum,
-  IsInt,
-  IsOptional,
-  IsString,
-  Min,
-  IsDateString,
-} from 'class-validator';
-import { Type } from 'class-transformer';
+import { IsEnum, IsOptional, IsString, IsDateString } from 'class-validator';
+import { PaginationQueryDto } from 'src/common/dto';
 import { ExpenseCategory, PaymentMethod } from 'src/generated/prisma/enums';
 
-export class GetExpensesQueryDto {
-  @ApiPropertyOptional({ description: 'Page number', default: 1, example: 1 })
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  page?: number = 1;
-
-  @ApiPropertyOptional({
-    description: 'Number of items per page',
-    default: 10,
-    example: 10,
-  })
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  limit?: number = 10;
+export class GetExpensesQueryDto extends PaginationQueryDto {
+  // page (default 1) and limit (default 10, max 100) are inherited
 
   @ApiPropertyOptional({
     description: 'Filter by expense category',

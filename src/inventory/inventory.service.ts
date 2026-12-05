@@ -24,6 +24,7 @@ import { Product, ProductUom } from 'src/generated/prisma/client';
 import { StockMovementResponseDto } from './dto/responses/stock-movement-response.dto';
 import { InsufficientStockException } from 'src/common/exceptions';
 import { SortOrder } from 'src/common/enums';
+import { getPaginationParams } from 'src/common/utils';
 
 // Extended Product type including configured uoms relation
 type ProductWithUoms = Product & { uoms: ProductUom[] };
@@ -477,9 +478,11 @@ export class InventoryService {
       endDate,
       sortBy = StockMovementSortBy.DATE,
       sortOrder = SortOrder.DESC,
-      page = 1,
-      limit = 20,
     } = queryDto;
+    const { skip, take, page, limit } = getPaginationParams(
+      queryDto.page,
+      queryDto.limit,
+    );
 
     this.logger.debug('Fetching stock movement history', { filters: queryDto });
 
@@ -512,13 +515,11 @@ export class InventoryService {
         ? [{ product: { name: sortOrder } }, { id: 'desc' }]
         : [{ [sortBy]: sortOrder }, { id: 'desc' }];
 
-    const skip = (page - 1) * limit;
-
     const [movements, total] = await this.prisma.$transaction([
       this.prisma.stockMovement.findMany({
         where,
         skip,
-        take: limit,
+        take,
         orderBy,
         include: {
           product: true,

@@ -14,6 +14,7 @@ import {
   InvalidExpenseAmountException,
 } from 'src/common/exceptions/expenses';
 import { Prisma } from 'src/generated/prisma/client';
+import { getPaginationParams } from 'src/common/utils';
 
 @Injectable()
 export class ExpensesService {
@@ -71,16 +72,11 @@ export class ExpensesService {
   async getExpenses(
     queryDto: GetExpensesQueryDto,
   ): Promise<PaginatedExpensesResponseDto> {
-    const {
-      page = 1,
-      limit = 10,
-      category,
-      payment_method,
-      startDate,
-      endDate,
-      search,
-    } = queryDto;
-    const skip = (page - 1) * limit;
+    const { category, payment_method, startDate, endDate, search } = queryDto;
+    const { skip, take, page, limit } = getPaginationParams(
+      queryDto.page,
+      queryDto.limit,
+    );
 
     const where: Prisma.ExpenseWhereInput = {};
 
@@ -113,7 +109,7 @@ export class ExpensesService {
       this.prisma.expense.findMany({
         where,
         skip,
-        take: limit,
+        take,
         orderBy: { date: 'desc' },
         include: {
           staff: {
