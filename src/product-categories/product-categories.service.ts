@@ -12,7 +12,7 @@ export class ProductCategoriesService {
   /**
    * Fetch a single category by ID.
    */
-  async getCategory(id: number): Promise<GetProductCategoryResponseDto> {
+  async findOne(id: number): Promise<GetProductCategoryResponseDto> {
     this.logger.log(`Fetching category with ID: ${id}`);
 
     const category = await this.prisma.category.findUnique({
@@ -30,7 +30,7 @@ export class ProductCategoriesService {
   /**
    * Retrieve all product categories (intended for dropdowns and filter menus).
    */
-  async getAllCategories(): Promise<GetProductCategoryResponseDto[]> {
+  async findAll(): Promise<GetProductCategoryResponseDto[]> {
     this.logger.log('Fetching all product categories');
 
     const categories = await this.prisma.category.findMany({
@@ -47,7 +47,7 @@ export class ProductCategoriesService {
   /**
    * Search category by name (case-insensitive exact match) and return category info with ID.
    */
-  async getCategoryByName(
+  async findByName(
     queryDto: GetCategoryByNameQueryDto,
   ): Promise<GetProductCategoryResponseDto> {
     const { name } = queryDto;
