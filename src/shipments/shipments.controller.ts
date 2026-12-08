@@ -26,13 +26,13 @@ import {
 } from '@nestjs/swagger';
 import { JwtAuthGuard, RolesGuard } from 'src/auth/guards';
 import { ShipmentsService } from './shipments.service';
-import { Idempotent } from 'src/common/decorators';
+import { ApiPaginatedResponse, Idempotent } from 'src/common/decorators';
+import { PaginatedResponseDto } from 'src/common/dto';
 import { CurrentUser, Roles } from 'src/auth/decorators';
 import { AssignedRole as Role } from 'src/generated/prisma/enums';
 import {
   CreateShipmentDto,
   GetShipmentsQueryDto,
-  PaginatedShipmentsResponseDto,
   ShipmentResponseDto,
   UpdateShipmentDto,
   UpdateShipmentStatusDto,
@@ -96,16 +96,16 @@ export class ShipmentsController {
     description:
       'Retrieves all shipments with status PENDING or DISPATCHED, sorted by dispatch date (oldest first).',
   })
-  @ApiOkResponse({
-    description: 'Active outward deliveries retrieved successfully.',
-    type: PaginatedShipmentsResponseDto,
-  })
+  @ApiPaginatedResponse(
+    ShipmentResponseDto,
+    'Active outward deliveries retrieved successfully.',
+  )
   @ApiUnauthorizedResponse({
     description: 'Authentication token missing or invalid.',
   })
   async getActiveDeliveries(
     @Query() query: GetShipmentsQueryDto,
-  ): Promise<PaginatedShipmentsResponseDto> {
+  ): Promise<PaginatedResponseDto<ShipmentResponseDto>> {
     return this.shipmentsService.getActiveDeliveries(query);
   }
 
@@ -126,16 +126,16 @@ export class ShipmentsController {
     description:
       'Retrieves all completed shipments with status DELIVERED, sorted by delivery timestamp.',
   })
-  @ApiOkResponse({
-    description: 'Delivery history retrieved successfully.',
-    type: PaginatedShipmentsResponseDto,
-  })
+  @ApiPaginatedResponse(
+    ShipmentResponseDto,
+    'Delivery history retrieved successfully.',
+  )
   @ApiUnauthorizedResponse({
     description: 'Authentication token missing or invalid.',
   })
   async getDeliveryHistory(
     @Query() query: GetShipmentsQueryDto,
-  ): Promise<PaginatedShipmentsResponseDto> {
+  ): Promise<PaginatedResponseDto<ShipmentResponseDto>> {
     return this.shipmentsService.getDeliveryHistory(query);
   }
 

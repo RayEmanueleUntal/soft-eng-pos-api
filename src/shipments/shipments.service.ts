@@ -10,7 +10,6 @@ import {
   GetShipmentsQueryDto,
   UpdateShipmentStatusDto,
   ShipmentResponseDto,
-  PaginatedShipmentsResponseDto,
   UpdateShipmentDto,
 } from './dto';
 import {
@@ -24,6 +23,7 @@ import {
   ShipmentNotFoundException,
 } from 'src/common/exceptions';
 import { getPaginationParams } from 'src/common/utils';
+import { PaginatedResponseDto } from 'src/common/dto';
 
 @Injectable()
 export class ShipmentsService {
@@ -232,7 +232,7 @@ export class ShipmentsService {
    */
   async getActiveDeliveries(
     query: GetShipmentsQueryDto,
-  ): Promise<PaginatedShipmentsResponseDto> {
+  ): Promise<PaginatedResponseDto<ShipmentResponseDto>> {
     const { skip, take, page, limit } = getPaginationParams(
       query.page,
       query.limit,
@@ -260,7 +260,7 @@ export class ShipmentsService {
       ];
     }
 
-    const [items, totalItems] = await Promise.all([
+    const [items, total] = await Promise.all([
       this.prisma.shipment.findMany({
         where,
         skip,
@@ -271,17 +271,12 @@ export class ShipmentsService {
       this.prisma.shipment.count({ where }),
     ]);
 
-    const totalPages = Math.ceil(totalItems / limit) || 1;
-
-    return {
-      items: items.map((shipment) => ShipmentResponseDto.fromEntity(shipment)),
-      meta: {
-        totalItems,
-        totalPages,
-        currentPage: page,
-        itemsPerPage: limit,
-      },
-    };
+    return PaginatedResponseDto.of(
+      items.map((shipment) => ShipmentResponseDto.fromEntity(shipment)),
+      total,
+      page,
+      limit,
+    );
   }
 
   /**
@@ -290,7 +285,7 @@ export class ShipmentsService {
    */
   async getDeliveryHistory(
     query: GetShipmentsQueryDto,
-  ): Promise<PaginatedShipmentsResponseDto> {
+  ): Promise<PaginatedResponseDto<ShipmentResponseDto>> {
     const { skip, take, page, limit } = getPaginationParams(
       query.page,
       query.limit,
@@ -316,7 +311,7 @@ export class ShipmentsService {
       ];
     }
 
-    const [items, totalItems] = await Promise.all([
+    const [items, total] = await Promise.all([
       this.prisma.shipment.findMany({
         where,
         skip,
@@ -327,17 +322,12 @@ export class ShipmentsService {
       this.prisma.shipment.count({ where }),
     ]);
 
-    const totalPages = Math.ceil(totalItems / limit) || 1;
-
-    return {
-      items: items.map((shipment) => ShipmentResponseDto.fromEntity(shipment)),
-      meta: {
-        totalItems,
-        totalPages,
-        currentPage: page,
-        itemsPerPage: limit,
-      },
-    };
+    return PaginatedResponseDto.of(
+      items.map((shipment) => ShipmentResponseDto.fromEntity(shipment)),
+      total,
+      page,
+      limit,
+    );
   }
 
   /**
