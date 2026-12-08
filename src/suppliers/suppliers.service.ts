@@ -8,7 +8,6 @@ import { PrismaService } from 'src/prisma/prisma.service';
 import {
   CreateSupplierDto,
   GetSuppliersDto,
-  PaginatedSuppliersResponseDto,
   SupplierResponseDto,
   SupplierSortBy,
   UpdateSupplierDto,
@@ -16,6 +15,7 @@ import {
 import { Prisma } from 'src/generated/prisma/client';
 import { SortOrder } from 'src/common/enums';
 import { getPaginationParams } from 'src/common/utils';
+import { PaginatedResponseDto } from 'src/common/dto';
 
 @Injectable()
 export class SuppliersService {
@@ -70,7 +70,7 @@ export class SuppliersService {
    */
   async findAll(
     query: GetSuppliersDto,
-  ): Promise<PaginatedSuppliersResponseDto> {
+  ): Promise<PaginatedResponseDto<SupplierResponseDto>> {
     const { search, is_active, sort_by, sort_order = SortOrder.ASC } = query;
     const { skip, take, page, limit } = getPaginationParams(
       query.page,
@@ -113,13 +113,12 @@ export class SuppliersService {
       this.prisma.supplier.count({ where }),
     ]);
 
-    return {
-      data: suppliers.map(SupplierResponseDto.fromEntity),
+    return PaginatedResponseDto.of(
+      suppliers.map((supplier) => SupplierResponseDto.fromEntity(supplier)),
       total,
       page,
       limit,
-      totalPages: Math.ceil(total / limit) || 1,
-    };
+    );
   }
 
   /**
