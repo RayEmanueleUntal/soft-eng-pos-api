@@ -23,7 +23,7 @@ export class ForwarderService {
   /**
    * Registers a new freight forwarder or courier company in the system directory.
    */
-  async createForwarder(
+  async create(
     dto: CreateForwarderDto,
     userId: number,
   ): Promise<ForwarderResponseDto> {
@@ -58,7 +58,7 @@ export class ForwarderService {
   /**
    * Retrieves a paginated list of forwarders with optional search and active status filters.
    */
-  async findAllForwarders(
+  async findAll(
     query: GetForwardersQueryDto,
   ): Promise<PaginatedResponseDto<ForwarderResponseDto>> {
     const { search, is_active, sortOrder } = query;
@@ -107,7 +107,7 @@ export class ForwarderService {
   /**
    * Retrieves a single forwarder by ID.
    */
-  async findForwarderById(id: number): Promise<ForwarderResponseDto> {
+  async findOne(id: number): Promise<ForwarderResponseDto> {
     const forwarder = await this.prisma.forwarder.findUnique({ where: { id } });
 
     if (!forwarder) {
@@ -120,7 +120,7 @@ export class ForwarderService {
   /**
    * Updates an existing forwarder's contact details, name, or active status.
    */
-  async updateForwarder(
+  async update(
     id: number,
     dto: UpdateForwarderDto,
     userId: number,
@@ -171,7 +171,7 @@ export class ForwarderService {
    * - Hard deletes if no shipments are linked.
    * - Soft deletes (sets is_active = false) if shipments exist to maintain database referential integrity.
    */
-  async deleteForwarder(
+  async remove(
     id: number,
     userId: number,
   ): Promise<{ message: string; softDeleted: boolean }> {

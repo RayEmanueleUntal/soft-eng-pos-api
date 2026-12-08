@@ -72,7 +72,7 @@ export class ForwarderController {
     @CurrentUser() user: { id: number },
     @Body() dto: CreateForwarderDto,
   ): Promise<ForwarderResponseDto> {
-    return await this.forwarderService.createForwarder(dto, user.id);
+    return await this.forwarderService.create(dto, user.id);
   }
 
   /**
@@ -101,7 +101,7 @@ export class ForwarderController {
   async findAllForwarders(
     @Query() query: GetForwardersQueryDto,
   ): Promise<PaginatedResponseDto<ForwarderResponseDto>> {
-    return await this.forwarderService.findAllForwarders(query);
+    return await this.forwarderService.findAll(query);
   }
 
   /**
@@ -132,7 +132,7 @@ export class ForwarderController {
   async findForwarderById(
     @Param('id', ParseIntPipe) id: number,
   ): Promise<ForwarderResponseDto> {
-    return await this.forwarderService.findForwarderById(id);
+    return await this.forwarderService.findOne(id);
   }
 
   /**
@@ -165,7 +165,7 @@ export class ForwarderController {
     @CurrentUser() user: { id: number },
     @Body() dto: UpdateForwarderDto,
   ): Promise<ForwarderResponseDto> {
-    return await this.forwarderService.updateForwarder(id, dto, user.id);
+    return await this.forwarderService.update(id, dto, user.id);
   }
 
   /**
@@ -203,6 +203,6 @@ export class ForwarderController {
     @Param('id', ParseIntPipe) id: number,
     @CurrentUser() user: { id: number },
   ) {
-    return await this.forwarderService.deleteForwarder(id, user.id);
+    return await this.forwarderService.remove(id, user.id);
   }
 }
