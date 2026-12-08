@@ -19,12 +19,12 @@ import {
   AssignBinResponseDto,
   GetStockMovementsDto,
   LowStockAlertsResponseDto,
-  PaginatedStockMovementsResponseDto,
   StockInDto,
   StockMovementResponseDto,
   StockOutDto,
 } from './dto';
-import { Idempotent } from 'src/common/decorators';
+import { ApiPaginatedResponse, Idempotent } from 'src/common/decorators';
+import { PaginatedResponseDto } from 'src/common/dto';
 import {
   ApiBadRequestResponse,
   ApiForbiddenResponse,
@@ -211,10 +211,10 @@ export class InventoryController {
     description:
       'Retrieves audit records of inventory movements (IN, OUT, SALE, RETURN, ADJUSTMENT) filtered by product, staff, type, override flag, and date range.',
   })
-  @ApiOkResponse({
-    description: 'Successfully fetched stock movement history.',
-    type: PaginatedStockMovementsResponseDto,
-  })
+  @ApiPaginatedResponse(
+    StockMovementResponseDto,
+    'Successfully fetched stock movement history.',
+  )
   @ApiBadRequestResponse({
     description: 'Invalid query parameters or date bounds provided.',
   })
@@ -226,7 +226,7 @@ export class InventoryController {
   })
   async getStockMovements(
     @Query() queryDto: GetStockMovementsDto,
-  ): Promise<PaginatedStockMovementsResponseDto> {
+  ): Promise<PaginatedResponseDto<StockMovementResponseDto>> {
     return this.inventoryService.getStockMovements(queryDto);
   }
 }

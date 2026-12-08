@@ -11,7 +11,6 @@ import {
   AssignBinResponseDto,
   GetStockMovementsDto,
   LowStockAlertsResponseDto,
-  PaginatedStockMovementsResponseDto,
   StockMovementSortBy,
   StockOutDto,
 } from './dto';
@@ -25,6 +24,7 @@ import { StockMovementResponseDto } from './dto/responses/stock-movement-respons
 import { InsufficientStockException } from 'src/common/exceptions';
 import { SortOrder } from 'src/common/enums';
 import { getPaginationParams } from 'src/common/utils';
+import { PaginatedResponseDto } from 'src/common/dto';
 
 // Extended Product type including configured uoms relation
 type ProductWithUoms = Product & { uoms: ProductUom[] };
@@ -467,7 +467,7 @@ export class InventoryService {
   */
   async getStockMovements(
     queryDto: GetStockMovementsDto,
-  ): Promise<PaginatedStockMovementsResponseDto> {
+  ): Promise<PaginatedResponseDto<StockMovementResponseDto>> {
     const {
       productId,
       type,
@@ -530,8 +530,10 @@ export class InventoryService {
       this.prisma.stockMovement.count({ where }),
     ]);
 
-    return PaginatedStockMovementsResponseDto.fromEntities(
-      movements,
+    return PaginatedResponseDto.of(
+      movements.map((movement) =>
+        StockMovementResponseDto.fromEntity(movement),
+      ),
       total,
       page,
       limit,
