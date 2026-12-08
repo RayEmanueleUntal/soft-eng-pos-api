@@ -59,7 +59,7 @@ export class ShipmentsService {
    * Creates/Logs a new outward shipment for a transaction.
    * Performs validation to ensure order exists, is not cancelled, has no active shipment, and forwarder is active.
    */
-  async createShipment(
+  async create(
     dto: CreateShipmentDto,
     userId: number,
   ): Promise<ShipmentResponseDto> {
@@ -153,7 +153,7 @@ export class ShipmentsService {
    * Updates the status of an outbound shipment (PENDING -> DISPATCHED -> DELIVERED).
    * Validates strict status progression flow.
    */
-  async updateShipmentStatus(
+  async updateStatus(
     id: number,
     dto: UpdateShipmentStatusDto,
     userId: number,
@@ -230,7 +230,7 @@ export class ShipmentsService {
    * Retrieves active outward deliveries (PENDING or DISPATCHED).
    * Sorted by dispatch_date ASC (oldest first) by default as per Use Case C.
    */
-  async getActiveDeliveries(
+  async findAllActive(
     query: GetShipmentsQueryDto,
   ): Promise<PaginatedResponseDto<ShipmentResponseDto>> {
     const { skip, take, page, limit } = getPaginationParams(
@@ -283,7 +283,7 @@ export class ShipmentsService {
    * Retrieves shipment delivery history (DELIVERED shipments).
    * Sorted by updatedAt DESC (most recently delivered first).
    */
-  async getDeliveryHistory(
+  async findAllHistory(
     query: GetShipmentsQueryDto,
   ): Promise<PaginatedResponseDto<ShipmentResponseDto>> {
     const { skip, take, page, limit } = getPaginationParams(
@@ -333,7 +333,7 @@ export class ShipmentsService {
   /**
    * Retrieves a single shipment by its ID.
    */
-  async getShipmentById(id: number): Promise<ShipmentResponseDto> {
+  async findOne(id: number): Promise<ShipmentResponseDto> {
     const shipment = await this.prisma.shipment.findUnique({
       where: { id },
       include: this.defaultInclude,
@@ -349,7 +349,7 @@ export class ShipmentsService {
   /**
    * Updates non-status fields (forwarder, tracking_number, notes) of a shipment.
    */
-  async updateShipment(
+  async update(
     id: number,
     dto: UpdateShipmentDto,
     userId: number,
@@ -402,7 +402,7 @@ export class ShipmentsService {
    * Deletes/Cancels a shipment record.
    * Restricted to Admin/Manager roles.
    */
-  async deleteShipment(id: number, userId: number): Promise<void> {
+  async remove(id: number, userId: number): Promise<void> {
     this.logger.warn(`Deleting shipmentId=${id} by userId=${userId}`);
 
     const shipment = await this.prisma.shipment.findUnique({

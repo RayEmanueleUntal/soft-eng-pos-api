@@ -76,7 +76,7 @@ export class ShipmentsController {
     @Body() dto: CreateShipmentDto,
     @CurrentUser() user: { id: number },
   ): Promise<ShipmentResponseDto> {
-    return this.shipmentsService.createShipment(dto, user.id);
+    return this.shipmentsService.create(dto, user.id);
   }
 
   /**
@@ -106,7 +106,7 @@ export class ShipmentsController {
   async getActiveDeliveries(
     @Query() query: GetShipmentsQueryDto,
   ): Promise<PaginatedResponseDto<ShipmentResponseDto>> {
-    return this.shipmentsService.getActiveDeliveries(query);
+    return this.shipmentsService.findAllActive(query);
   }
 
   /**
@@ -136,7 +136,7 @@ export class ShipmentsController {
   async getDeliveryHistory(
     @Query() query: GetShipmentsQueryDto,
   ): Promise<PaginatedResponseDto<ShipmentResponseDto>> {
-    return this.shipmentsService.getDeliveryHistory(query);
+    return this.shipmentsService.findAllHistory(query);
   }
 
   /**
@@ -168,7 +168,7 @@ export class ShipmentsController {
   async getShipmentById(
     @Param('id', ParseIntPipe) id: number,
   ): Promise<ShipmentResponseDto> {
-    return this.shipmentsService.getShipmentById(id);
+    return this.shipmentsService.findOne(id);
   }
 
   /**
@@ -200,7 +200,7 @@ export class ShipmentsController {
     @Body() dto: UpdateShipmentStatusDto,
     @CurrentUser() user: { id: number },
   ): Promise<ShipmentResponseDto> {
-    return this.shipmentsService.updateShipmentStatus(id, dto, user.id);
+    return this.shipmentsService.updateStatus(id, dto, user.id);
   }
 
   /**
@@ -232,7 +232,7 @@ export class ShipmentsController {
     @Body() dto: UpdateShipmentDto,
     @CurrentUser() user: { id: number },
   ): Promise<ShipmentResponseDto> {
-    return this.shipmentsService.updateShipment(id, dto, user.id);
+    return this.shipmentsService.update(id, dto, user.id);
   }
 
   /**
@@ -256,6 +256,6 @@ export class ShipmentsController {
     @Param('id', ParseIntPipe) id: number,
     @CurrentUser() user: { id: number },
   ): Promise<void> {
-    return this.shipmentsService.deleteShipment(id, user.id);
+    return this.shipmentsService.remove(id, user.id);
   }
 }
