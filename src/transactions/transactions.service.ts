@@ -19,7 +19,7 @@ export class TransactionsService {
    * Fetch paginated list of transactions filtered by status, types, dates, or search criteria.
    * Includes product UOM configurations for transaction item details.
    */
-  async getTransactions(
+  async findAll(
     queryDto: GetTransactionsQueryDto,
   ): Promise<PaginatedResponseDto<TransactionListItemResponseDto>> {
     const {
@@ -170,7 +170,7 @@ export class TransactionsService {
    * Get receipt details by transaction ID.
    * Includes product multi-UOM definitions for verification and transformation.
    */
-  async getReceipt(
+  async findReceipt(
     transactionId: number,
     includeShipments: boolean = false,
     includeReturns: boolean = false,

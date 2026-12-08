@@ -68,7 +68,7 @@ export class TransactionsController {
   async getTransactions(
     @Query() queryDto: GetTransactionsQueryDto,
   ): Promise<PaginatedResponseDto<TransactionListItemResponseDto>> {
-    return this.transactionsService.getTransactions(queryDto);
+    return this.transactionsService.findAll(queryDto);
   }
 
   /**
@@ -142,7 +142,7 @@ export class TransactionsController {
     const shouldIncludeReturns = String(includeReturns) === 'true';
     const shouldIncludeExchanges = String(includeExchanges) === 'true';
 
-    return await this.transactionsService.getReceipt(
+    return await this.transactionsService.findReceipt(
       id,
       shouldIncludeShipments,
       shouldIncludeReturns,
