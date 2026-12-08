@@ -25,12 +25,12 @@ import { JwtAuthGuard, RolesGuard } from 'src/auth/guards';
 import { DeliveriesService } from './deliveries.service';
 import { CurrentUser, Roles } from 'src/auth/decorators';
 import { AssignedRole as Role } from 'src/generated/prisma/enums';
-import { Idempotent } from 'src/common/decorators';
+import { ApiPaginatedResponse, Idempotent } from 'src/common/decorators';
+import { PaginatedResponseDto } from 'src/common/dto';
 import {
   CreateDeliveryDto,
   DeliveryResponseDto,
   GetDeliveriesQueryDto,
-  PaginatedDeliveriesResponseDto,
 } from './dto';
 
 @ApiTags('Deliveries')
@@ -161,10 +161,10 @@ export class DeliveriesController {
     description:
       'Retrieves physical delivery receipts with optional filtering by Purchase Order ID and delivery date range.',
   })
-  @ApiOkResponse({
-    description: 'Deliveries list retrieved successfully.',
-    type: PaginatedDeliveriesResponseDto,
-  })
+  @ApiPaginatedResponse(
+    DeliveryResponseDto,
+    'Deliveries list retrieved successfully.',
+  )
   @ApiUnauthorizedResponse({
     description: 'Missing or invalid authentication token.',
   })
@@ -173,7 +173,7 @@ export class DeliveriesController {
   })
   async findAll(
     @Query() query: GetDeliveriesQueryDto,
-  ): Promise<PaginatedDeliveriesResponseDto> {
+  ): Promise<PaginatedResponseDto<DeliveryResponseDto>> {
     return await this.deliveriesService.findAll(query);
   }
 
