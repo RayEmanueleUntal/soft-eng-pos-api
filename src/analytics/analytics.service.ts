@@ -25,6 +25,7 @@ import {
   TopCreditCustomerDto,
 } from './dto';
 import { InvalidDateRangeException } from 'src/common/exceptions';
+import { getPaginationParams } from 'src/common/utils';
 import {
   CreditStatus,
   ItemCondition,
@@ -520,14 +521,11 @@ export class AnalyticsService {
   async getExpenseAnalytics(
     query: ExpenseAnalyticsQueryDto,
   ): Promise<ExpenseAnalyticsResponseDto> {
-    const {
-      startDate,
-      endDate,
-      category,
-      payment_method,
-      page = 1,
-      limit = 10,
-    } = query;
+    const { startDate, endDate, category, payment_method } = query;
+    const { skip, take, page, limit } = getPaginationParams(
+      query.page,
+      query.limit,
+    );
 
     if (startDate && endDate && startDate > endDate) {
       this.logger.warn(
@@ -550,8 +548,6 @@ export class AnalyticsService {
       ...(category && { category }),
       ...(payment_method && { payment_method }),
     };
-
-    const skip = (page - 1) * limit;
 
     // Parallel DB Execution
     const [totalAggregate, categoryGroups, expenses, totalCount] =
@@ -585,7 +581,7 @@ export class AnalyticsService {
           },
           orderBy: [{ date: 'desc' }, { id: 'desc' }],
           skip,
-          take: limit,
+          take,
         }),
 
         // 4. Total Count for Pagination

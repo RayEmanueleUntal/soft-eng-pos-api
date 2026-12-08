@@ -1,9 +1,13 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsDate, IsEnum, IsInt, IsOptional, Max, Min } from 'class-validator';
+import { IsDate, IsEnum, IsOptional } from 'class-validator';
+import { PaginationQueryDto } from 'src/common/dto';
 import { ExpenseCategory, PaymentMethod } from 'src/generated/prisma/enums';
 
-export class ExpenseAnalyticsQueryDto {
+/**
+ * page/limit for the detailed expense table come from PaginationQueryDto.
+ */
+export class ExpenseAnalyticsQueryDto extends PaginationQueryDto {
   @ApiPropertyOptional({
     description:
       'Start date for filtering operational expenses (ISO-8601 format)',
@@ -39,29 +43,4 @@ export class ExpenseAnalyticsQueryDto {
   @IsOptional()
   @IsEnum(PaymentMethod)
   payment_method?: PaymentMethod;
-
-  @ApiPropertyOptional({
-    description: 'Page number for the detailed expense table pagination',
-    default: 1,
-    minimum: 1,
-  })
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  page?: number = 1;
-
-  @ApiPropertyOptional({
-    description:
-      'Number of records per page for detailed expense table pagination (max 100)',
-    default: 10,
-    minimum: 1,
-    maximum: 100,
-  })
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  @Max(100)
-  limit?: number = 10;
 }
