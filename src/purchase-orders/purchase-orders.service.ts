@@ -8,7 +8,6 @@ import { PrismaService } from 'src/prisma/prisma.service';
 import {
   CreatePurchaseOrderDto,
   GetPurchaseOrdersQueryDto,
-  PaginatedPurchaseOrdersResponseDto,
   PurchaseOrderResponseDto,
   PurchaseOrderSortBy,
   UpdatePOStatusDto,
@@ -28,6 +27,7 @@ import { Prisma } from 'src/generated/prisma/client';
 import { PurchaseOrderNoDeliveriesException } from 'src/common/exceptions/procurement/purchase-order-no-deliveries.exception';
 import { SortOrder } from 'src/common/enums';
 import { getPaginationParams } from 'src/common/utils';
+import { PaginatedResponseDto } from 'src/common/dto';
 
 @Injectable()
 export class PurchaseOrdersService {
@@ -302,7 +302,7 @@ export class PurchaseOrdersService {
    */
   async getAllPurchaseOrders(
     query: GetPurchaseOrdersQueryDto,
-  ): Promise<PaginatedPurchaseOrdersResponseDto> {
+  ): Promise<PaginatedResponseDto<PurchaseOrderResponseDto>> {
     const { skip, take, page, limit } = getPaginationParams(
       query.page,
       query.limit,
@@ -367,7 +367,7 @@ export class PurchaseOrdersService {
         PurchaseOrderResponseDto.fromEntity(order),
       );
 
-      return PaginatedPurchaseOrdersResponseDto.fromEntity(
+      return PaginatedResponseDto.of(
         formattedOrders,
         orders.total,
         page,
@@ -393,12 +393,7 @@ export class PurchaseOrdersService {
       PurchaseOrderResponseDto.fromEntity(order),
     );
 
-    return PaginatedPurchaseOrdersResponseDto.fromEntity(
-      formattedOrders,
-      total,
-      page,
-      limit,
-    );
+    return PaginatedResponseDto.of(formattedOrders, total, page, limit);
   }
 
   /**

@@ -26,11 +26,11 @@ import { JwtAuthGuard, RolesGuard } from 'src/auth/guards';
 import { PurchaseOrdersService } from './purchase-orders.service';
 import { CurrentUser, Roles } from 'src/auth/decorators';
 import { AssignedRole as Role } from 'src/generated/prisma/enums';
-import { Idempotent } from 'src/common/decorators';
+import { ApiPaginatedResponse, Idempotent } from 'src/common/decorators';
+import { PaginatedResponseDto } from 'src/common/dto';
 import {
   CreatePurchaseOrderDto,
   GetPurchaseOrdersQueryDto,
-  PaginatedPurchaseOrdersResponseDto,
   PurchaseOrderResponseDto,
   UpdatePOStatusDto,
 } from './dto';
@@ -125,10 +125,10 @@ export class PurchaseOrdersController {
     description:
       'Retrieves a paginated list of Purchase Orders with optional filtering by status, supplier ID, or order date range.',
   })
-  @ApiOkResponse({
-    description: 'Purchase Orders list retrieved successfully.',
-    type: PaginatedPurchaseOrdersResponseDto,
-  })
+  @ApiPaginatedResponse(
+    PurchaseOrderResponseDto,
+    'Purchase Orders list retrieved successfully.',
+  )
   @ApiUnauthorizedResponse({
     description: 'Authentication credentials missing or invalid.',
   })
@@ -137,7 +137,7 @@ export class PurchaseOrdersController {
   })
   async getAllPurchaseOrders(
     @Query() query: GetPurchaseOrdersQueryDto,
-  ): Promise<PaginatedPurchaseOrdersResponseDto> {
+  ): Promise<PaginatedResponseDto<PurchaseOrderResponseDto>> {
     return this.purchaseOrdersService.getAllPurchaseOrders(query);
   }
 
