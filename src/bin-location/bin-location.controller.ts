@@ -43,7 +43,7 @@ export class BinLocationController {
   async createBinLocation(
     @Body() createBinDto: CreateBinLocDto,
   ): Promise<BinLocationResponseDto> {
-    return this.binLocationService.createBinLocation(createBinDto);
+    return this.binLocationService.create(createBinDto);
   }
 
   @Get('search')
@@ -77,6 +77,6 @@ export class BinLocationController {
   async getAllBinLocations(
     @Query() queryDto: GetBinLocationsQueryDto,
   ): Promise<PaginatedResponseDto<BinLocationResponseDto>> {
-    return this.binLocationService.getAllBinLocations(queryDto);
+    return this.binLocationService.findAll(queryDto);
   }
 }

@@ -24,9 +24,7 @@ export class BinLocationService {
   /**
    * Create a new bin location record.
    */
-  async createBinLocation(
-    createBinDto: CreateBinLocDto,
-  ): Promise<BinLocationResponseDto> {
+  async create(createBinDto: CreateBinLocDto): Promise<BinLocationResponseDto> {
     const { aisle_number, shelf_location } = createBinDto;
     this.logger.log(
       `Creating bin location - Aisle: "\({aisle_number}", Shelf: "\){shelf_location}"`,
@@ -100,7 +98,7 @@ export class BinLocationService {
   /**
    * Retrieve paginated and indexed list of bin locations.
    */
-  async getAllBinLocations(
+  async findAll(
     queryDto: GetBinLocationsQueryDto,
   ): Promise<PaginatedResponseDto<BinLocationResponseDto>> {
     const { search } = queryDto;
