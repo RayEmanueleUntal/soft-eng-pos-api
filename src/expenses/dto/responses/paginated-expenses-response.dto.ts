@@ -1,21 +1,15 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { PaginatedResponseDto } from 'src/common/dto';
 import { ExpenseResponseDto } from './expense-response.dto';
 
-export class PaginatedExpensesResponseDto {
+/**
+ * Expenses list response: the shared { data, meta } shape plus totalAmount.
+ * Extends the shared PaginatedResponseDto instead of redefining pagination.
+ */
+export class PaginatedExpensesResponseDto extends PaginatedResponseDto<ExpenseResponseDto> {
+  // Re-declared only so Swagger shows the concrete item type
   @ApiProperty({ type: [ExpenseResponseDto] })
-  data!: ExpenseResponseDto[];
-
-  @ApiProperty({ example: 50 })
-  total!: number;
-
-  @ApiProperty({ example: 1 })
-  page!: number;
-
-  @ApiProperty({ example: 10 })
-  limit!: number;
-
-  @ApiProperty({ example: 5 })
-  totalPages!: number;
+  data: ExpenseResponseDto[] = [];
 
   @ApiProperty({
     example: 125000.75,

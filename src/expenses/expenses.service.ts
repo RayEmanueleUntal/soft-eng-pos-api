@@ -15,6 +15,7 @@ import {
 } from 'src/common/exceptions/expenses';
 import { Prisma } from 'src/generated/prisma/client';
 import { getPaginationParams } from 'src/common/utils';
+import { PaginatedResponseDto } from 'src/common/dto';
 
 @Injectable()
 export class ExpensesService {
@@ -133,14 +134,14 @@ export class ExpensesService {
     const totalAmount = sumAggregate._sum.amount
       ? Number(sumAggregate._sum.amount)
       : 0;
-    const totalPages = Math.ceil(total / limit) || 1;
 
     return {
-      data: expenses.map(ExpenseResponseDto.fromEntity),
-      total,
-      page,
-      limit,
-      totalPages,
+      ...PaginatedResponseDto.of(
+        expenses.map((expense) => ExpenseResponseDto.fromEntity(expense)),
+        total,
+        page,
+        limit,
+      ),
       totalAmount,
     };
   }
