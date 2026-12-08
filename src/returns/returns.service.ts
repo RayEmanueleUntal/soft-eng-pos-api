@@ -245,7 +245,7 @@ export class ReturnsService {
     const { resolvedItems, paymentBreakdown } =
       await this.resolveAndValidateRefundItems(dto.transactionId, dto.items);
 
-    const approvalRequest = await this.approvalService.createRequest(
+    const approvalRequest = await this.approvalService.create(
       {
         type: RequestType.REFUND_TRANSACTION,
         payload: {
@@ -393,7 +393,7 @@ export class ReturnsService {
     );
 
     // 3. Create Approval Request
-    const approvalRequest = await this.approvalService.createRequest(
+    const approvalRequest = await this.approvalService.create(
       {
         type: RequestType.EXCHANGE_TRANSACTION,
         payload: {

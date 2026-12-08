@@ -198,7 +198,7 @@ export class InventoryController {
     description: 'User does not possess sufficient role privileges.',
   })
   getProductsBelowROP(): Promise<LowStockAlertsResponseDto> {
-    return this.inventoryService.getProductsBelowROP();
+    return this.inventoryService.findBelowReorderPoint();
   }
 
   /*
@@ -227,6 +227,6 @@ export class InventoryController {
   async getStockMovements(
     @Query() queryDto: GetStockMovementsDto,
   ): Promise<PaginatedResponseDto<StockMovementResponseDto>> {
-    return this.inventoryService.getStockMovements(queryDto);
+    return this.inventoryService.findAllMovements(queryDto);
   }
 }

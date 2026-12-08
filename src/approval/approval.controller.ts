@@ -58,7 +58,7 @@ export class ApprovalController {
     @CurrentUser() user: { id: number },
     @Body() createDto: CreateApprovalRequestDto,
   ): Promise<ApprovalRequestResponseDto> {
-    return this.approvalService.createRequest(createDto, user.id);
+    return this.approvalService.create(createDto, user.id);
   }
 
   /*

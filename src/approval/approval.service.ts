@@ -22,7 +22,7 @@ export class ApprovalService {
     private readonly registry: ApprovalRegistry,
   ) {}
 
-  async createRequest(
+  async create(
     dto: CreateApprovalRequestDto,
     requestedById: number,
   ): Promise<ApprovalRequestResponseDto> {

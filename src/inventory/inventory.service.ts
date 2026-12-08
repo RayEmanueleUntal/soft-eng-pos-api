@@ -445,7 +445,7 @@ export class InventoryService {
   /*
   Retrieve products whose current quantity falls below ROP
   */
-  async getProductsBelowROP() {
+  async findBelowReorderPoint() {
     this.logger.debug('Fetching products below reorder point');
 
     const products = await this.prisma.product.findMany({
@@ -465,7 +465,7 @@ export class InventoryService {
   /*
   Retrieve paginated stock movement audit history
   */
-  async getStockMovements(
+  async findAllMovements(
     queryDto: GetStockMovementsDto,
   ): Promise<PaginatedResponseDto<StockMovementResponseDto>> {
     const {
