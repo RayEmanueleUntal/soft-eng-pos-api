@@ -70,7 +70,7 @@ export class CustomersController {
     console.log(user.id);
     console.log(user.assigned_role);
     console.log(user.username);
-    return this.customerService.createCustomer(
+    return this.customerService.create(
       user.id,
       user.assigned_role,
       customerDto,
@@ -91,7 +91,7 @@ export class CustomersController {
     @CurrentUser() user: { id: number },
     @Query() queryDto: GetCustomerDto,
   ): Promise<PaginatedResponseDto<CustomerResponseDto>> {
-    return this.customerService.getCustomers(user.id, queryDto);
+    return this.customerService.findAll(user.id, queryDto);
   }
 
   /**
@@ -111,10 +111,7 @@ export class CustomersController {
     @Param('customerId', ParseIntPipe) customerId: number,
     @Query() queryDto: GetCustomerPaymentsDto,
   ): Promise<PaginatedResponseDto<CustomerPaymentResponseDto>> {
-    return this.customerService.getWholesaleCustomerPayments(
-      customerId,
-      queryDto,
-    );
+    return this.customerService.findAllPayments(customerId, queryDto);
   }
 
   /**
@@ -177,7 +174,7 @@ export class CustomersController {
   async getCustomerById(
     @Param('id', ParseIntPipe) id: number,
   ): Promise<CustomerResponseDto> {
-    return this.customerService.getCustomerById(id);
+    return this.customerService.findOne(id);
   }
 
   /**
@@ -212,7 +209,7 @@ export class CustomersController {
     @CurrentUser() user: { id: number; assigned_role: Role },
     @Body() updateCustomerDto: UpdateCustomerDto,
   ): Promise<CustomerResponseDto> {
-    return this.customerService.updateCustomer(
+    return this.customerService.update(
       id,
       user.id,
       user.assigned_role,

@@ -45,7 +45,7 @@ export class CustomersService {
   /*
    Create a new Customer record with an optional Wholesale profile
    */
-  async createCustomer(
+  async create(
     userId: number,
     userRole: Role,
     customerDto: CreateCustomerDto,
@@ -119,7 +119,7 @@ export class CustomersService {
   /**
    * Retrieve customers with multi-keyword search, strict filters, and pagination
    */
-  async getCustomers(
+  async findAll(
     userId: number,
     queryDto: GetCustomerDto,
   ): Promise<PaginatedResponseDto<CustomerResponseDto>> {
@@ -255,7 +255,7 @@ export class CustomersService {
    *
    * @param customerId Primary key ID of the customer
    */
-  async getCustomerById(customerId: number): Promise<CustomerResponseDto> {
+  async findOne(customerId: number): Promise<CustomerResponseDto> {
     this.logger.log(`Fetching Customer details for ID #${customerId}`);
 
     const customer = await this.prisma.customer.findUnique({
@@ -278,7 +278,7 @@ export class CustomersService {
   /**
    * Update an existing Customer by ID
    */
-  async updateCustomer(
+  async update(
     customerId: number,
     userId: number,
     userRole: Role,
@@ -609,7 +609,7 @@ export class CustomersService {
   /**
    * Retrieves paginated credit settlement payment ledger for a specific wholesale customer.
    */
-  async getWholesaleCustomerPayments(
+  async findAllPayments(
     customerId: number,
     queryDto: GetCustomerPaymentsDto,
   ): Promise<PaginatedResponseDto<CustomerPaymentResponseDto>> {
