@@ -39,7 +39,7 @@ export class PurchaseOrdersService {
    * Creates a new Purchase Order along with its associated line items inside an atomic database transaction.
    * Handles UoM conversion snapshot calculations and unit cost fallback resolution.
    */
-  async createPurchaseOrder(
+  async create(
     dto: CreatePurchaseOrderDto,
     staffId: number,
   ): Promise<PurchaseOrderResponseDto> {
@@ -269,7 +269,7 @@ export class PurchaseOrdersService {
   /**
    * Retrieves a single Purchase Order by its ID.
    */
-  async getPurchaseOrderById(id: number): Promise<PurchaseOrderResponseDto> {
+  async findOne(id: number): Promise<PurchaseOrderResponseDto> {
     const po = await this.prisma.purchaseOrder.findUnique({
       where: { id },
       include: {
@@ -300,7 +300,7 @@ export class PurchaseOrdersService {
   /**
    * Retrieves a paginated list of Purchase Orders with optional status, supplier, date filtering, and dynamic sorting.
    */
-  async getAllPurchaseOrders(
+  async findAll(
     query: GetPurchaseOrdersQueryDto,
   ): Promise<PaginatedResponseDto<PurchaseOrderResponseDto>> {
     const { skip, take, page, limit } = getPaginationParams(
@@ -484,7 +484,7 @@ export class PurchaseOrdersService {
    * Updates the status of an existing Purchase Order (e.g., cancelling a pending order).
    * Enforces immutability: orders that are already FULFILLED or CANCELLED cannot be updated.
    */
-  async updatePurchaseOrderStatus(
+  async updateStatus(
     id: number,
     dto: UpdatePOStatusDto,
   ): Promise<PurchaseOrderResponseDto> {

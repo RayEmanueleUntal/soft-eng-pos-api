@@ -112,7 +112,7 @@ export class PurchaseOrdersController {
     @Body() dto: CreatePurchaseOrderDto,
     @CurrentUser() user: { id: number },
   ): Promise<PurchaseOrderResponseDto> {
-    return this.purchaseOrdersService.createPurchaseOrder(dto, user.id);
+    return this.purchaseOrdersService.create(dto, user.id);
   }
 
   /**
@@ -138,7 +138,7 @@ export class PurchaseOrdersController {
   async getAllPurchaseOrders(
     @Query() query: GetPurchaseOrdersQueryDto,
   ): Promise<PaginatedResponseDto<PurchaseOrderResponseDto>> {
-    return this.purchaseOrdersService.getAllPurchaseOrders(query);
+    return this.purchaseOrdersService.findAll(query);
   }
 
   /**
@@ -173,7 +173,7 @@ export class PurchaseOrdersController {
   async getPurchaseOrderById(
     @Param('id', ParseIntPipe) id: number,
   ): Promise<PurchaseOrderResponseDto> {
-    return this.purchaseOrdersService.getPurchaseOrderById(id);
+    return this.purchaseOrdersService.findOne(id);
   }
 
   /**
@@ -229,6 +229,6 @@ export class PurchaseOrdersController {
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: UpdatePOStatusDto,
   ): Promise<PurchaseOrderResponseDto> {
-    return this.purchaseOrdersService.updatePurchaseOrderStatus(id, dto);
+    return this.purchaseOrdersService.updateStatus(id, dto);
   }
 }
