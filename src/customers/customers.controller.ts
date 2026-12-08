@@ -12,7 +12,8 @@ import {
 import { CustomersService } from './customers.service';
 import { JwtAuthGuard, RolesGuard } from 'src/auth/guards';
 import { AssignedRole, AssignedRole as Role } from 'src/generated/prisma/enums';
-import { Idempotent } from 'src/common/decorators';
+import { ApiPaginatedResponse, Idempotent } from 'src/common/decorators';
+import { PaginatedResponseDto } from 'src/common/dto';
 import {
   ApiBadRequestResponse,
   ApiConflictResponse,
@@ -33,10 +34,8 @@ import {
   CustomerPaymentResponseDto,
   GetCustomerDto,
   GetCustomerPaymentsDto,
-  PaginatedCustomerPaymentsResponseDto,
   UpdateCustomerDto,
 } from './dto';
-import { PaginatedCustomerResponseDto } from './dto/response/paginated-customer-response.dto';
 
 @Controller('customers')
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -87,14 +86,11 @@ export class CustomersController {
     summary: 'Get paginated customers list',
     description: 'Retrieves customers with search and filter parameters.',
   })
-  @ApiOkResponse({
-    description: 'List of customers retrieved',
-    type: PaginatedCustomerResponseDto,
-  })
+  @ApiPaginatedResponse(CustomerResponseDto, 'List of customers retrieved')
   getCustomers(
     @CurrentUser() user: { id: number },
     @Query() queryDto: GetCustomerDto,
-  ): Promise<PaginatedCustomerResponseDto> {
+  ): Promise<PaginatedResponseDto<CustomerResponseDto>> {
     return this.customerService.getCustomers(user.id, queryDto);
   }
 
@@ -109,12 +105,12 @@ export class CustomersController {
       'Retrieves paginated ledger of credit settlement payments for a wholesale customer.',
   })
   @ApiParam({ name: 'customerId', type: Number, example: 42 })
-  @ApiOkResponse({ type: PaginatedCustomerPaymentsResponseDto })
+  @ApiPaginatedResponse(CustomerPaymentResponseDto)
   @ApiNotFoundResponse({ description: 'Wholesale customer not found.' })
   async getWholesaleCustomerPayments(
     @Param('customerId', ParseIntPipe) customerId: number,
     @Query() queryDto: GetCustomerPaymentsDto,
-  ): Promise<PaginatedCustomerPaymentsResponseDto> {
+  ): Promise<PaginatedResponseDto<CustomerPaymentResponseDto>> {
     return this.customerService.getWholesaleCustomerPayments(
       customerId,
       queryDto,

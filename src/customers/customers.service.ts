@@ -15,14 +15,12 @@ import {
   CustomerSortBy,
   GetCustomerDto,
   GetCustomerPaymentsDto,
-  PaginatedCustomerPaymentsResponseDto,
   UpdateCustomerDto,
 } from './dto';
 import { CustomerType, PaymentMethod } from 'src/generated/prisma/client';
 import { CustomerResponseDto } from './dto/response/customer-response.dto';
 import { Prisma } from 'src/generated/prisma/client';
 import { CreditStatus, AssignedRole as Role } from 'src/generated/prisma/enums';
-import { PaginatedCustomerResponseDto } from './dto/response/paginated-customer-response.dto';
 import {
   DuplicateCustomerException,
   InvalidPaymentAmountException,
@@ -30,6 +28,7 @@ import {
 } from 'src/common/exceptions';
 import { SortOrder } from 'src/common/enums';
 import { getPaginationParams } from 'src/common/utils';
+import { PaginatedResponseDto } from 'src/common/dto';
 
 @Injectable()
 export class CustomersService {
@@ -123,7 +122,7 @@ export class CustomersService {
   async getCustomers(
     userId: number,
     queryDto: GetCustomerDto,
-  ): Promise<PaginatedCustomerResponseDto> {
+  ): Promise<PaginatedResponseDto<CustomerResponseDto>> {
     const {
       search,
       name,
@@ -212,13 +211,12 @@ export class CustomersService {
       `Retrieved ${customers.length} of ${total} customers matching criteria for User #${userId}`,
     );
 
-    return {
-      data: customers.map(CustomerResponseDto.fromEntity),
+    return PaginatedResponseDto.of(
+      customers.map((customer) => CustomerResponseDto.fromEntity(customer)),
       total,
       page,
       limit,
-      totalPages: Math.ceil(total / limit) || 1,
-    };
+    );
   }
 
   /**
@@ -614,7 +612,7 @@ export class CustomersService {
   async getWholesaleCustomerPayments(
     customerId: number,
     queryDto: GetCustomerPaymentsDto,
-  ): Promise<PaginatedCustomerPaymentsResponseDto> {
+  ): Promise<PaginatedResponseDto<CustomerPaymentResponseDto>> {
     const { skip, take, page, limit } = getPaginationParams(
       queryDto.page,
       queryDto.limit,
@@ -641,13 +639,12 @@ export class CustomersService {
       }),
     ]);
 
-    return {
-      data: payments.map(CustomerPaymentResponseDto.fromEntity),
+    return PaginatedResponseDto.of(
+      payments.map((payment) => CustomerPaymentResponseDto.fromEntity(payment)),
       total,
       page,
       limit,
-      totalPages: Math.ceil(total / limit) || 1,
-    };
+    );
   }
 
   /**
