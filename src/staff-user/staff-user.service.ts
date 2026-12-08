@@ -23,9 +23,7 @@ export class StaffUserService {
 
   constructor(private readonly prisma: PrismaService) {}
 
-  async createStaffUser(
-    createDto: CreateStaffUserDto,
-  ): Promise<StaffUserResponseDto> {
+  async create(createDto: CreateStaffUserDto): Promise<StaffUserResponseDto> {
     const { username, password, first_name, last_name, assigned_role } =
       createDto;
 
@@ -68,7 +66,7 @@ export class StaffUserService {
     }
   }
 
-  async getStaffByID(id: number): Promise<StaffUserResponseDto> {
+  async findOne(id: number): Promise<StaffUserResponseDto> {
     this.logger.log(`Fetching staff user by ID: ${id}`);
 
     const staff = await this.prisma.staffUser.findUnique({
@@ -83,7 +81,7 @@ export class StaffUserService {
     return StaffUserResponseDto.fromEntity(staff);
   }
 
-  async getAllStaff(
+  async findAll(
     queryDto: GetStaffUsersQueryDto,
   ): Promise<PaginatedResponseDto<StaffUserResponseDto>> {
     const { search, assigned_role, is_active } = queryDto;
@@ -144,7 +142,7 @@ export class StaffUserService {
     }
   }
 
-  async updateStaff(
+  async update(
     user: { id: number },
     id: number,
     updateDto: UpdateStaffUserDto,
@@ -152,7 +150,7 @@ export class StaffUserService {
     this.logger.log(`Updating staff user ID: ${id}`);
 
     // Verify existing user exists
-    await this.getStaffByID(id);
+    await this.findOne(id);
 
     const {
       username,
