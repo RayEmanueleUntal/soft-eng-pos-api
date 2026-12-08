@@ -27,7 +27,7 @@ export class ProductsService {
   /*
     Get a list of products based on the query
     */
-  async getProducts(
+  async findAll(
     productsDto: GetProductsDto,
   ): Promise<PaginatedResponseDto<ProductItemResponseDto>> {
     const {
@@ -110,7 +110,7 @@ export class ProductsService {
   /**
    * Get single Product by ID with all relations
    */
-  async getProductById(productId: number): Promise<ProductResponseDto> {
+  async findOne(productId: number): Promise<ProductResponseDto> {
     this.logger.debug(`Fetching details for Product #${productId}`);
 
     const product = await this.prisma.product.findUnique({
@@ -172,7 +172,7 @@ export class ProductsService {
   /**
    * Create a new product with duplicate checking and relation validation
    */
-  async createProduct(
+  async create(
     userId: number,
     createProductDto: CreateProductDto,
   ): Promise<ProductResponseDto> {
@@ -374,7 +374,7 @@ export class ProductsService {
   /**
    * Update an existing Product by ID
    */
-  async updateProduct(
+  async update(
     productId: number,
     userId: number,
     updateDto: UpdateProductDto,
@@ -632,7 +632,7 @@ export class ProductsService {
   /**
    * Delete a Product by ID with transaction safety checks
    */
-  async deleteProduct(
+  async remove(
     productId: number,
     userId: number,
     queryDto: DeleteProductQueryDto,

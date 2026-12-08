@@ -56,7 +56,7 @@ export class ProductsController {
   getProducts(
     @Query() productsDto: GetProductsDto,
   ): Promise<PaginatedResponseDto<ProductItemResponseDto>> {
-    return this.productsService.getProducts(productsDto);
+    return this.productsService.findAll(productsDto);
   }
 
   /*
@@ -89,7 +89,7 @@ export class ProductsController {
   async getProductById(
     @Param('id', ParseIntPipe) id: number,
   ): Promise<ProductResponseDto> {
-    return this.productsService.getProductById(id);
+    return this.productsService.findOne(id);
   }
 
   /**
@@ -127,7 +127,7 @@ export class ProductsController {
     @CurrentUser() user: { id: number },
     @Body() updateProductDto: UpdateProductDto,
   ): Promise<ProductResponseDto> {
-    return this.productsService.updateProduct(id, user.id, updateProductDto);
+    return this.productsService.update(id, user.id, updateProductDto);
   }
 
   /**
@@ -157,7 +157,7 @@ export class ProductsController {
     @CurrentUser() user: { id: number },
     @Query() queryDto: DeleteProductQueryDto,
   ): Promise<DeleteProductResponseDto> {
-    return this.productsService.deleteProduct(id, user.id, queryDto);
+    return this.productsService.remove(id, user.id, queryDto);
   }
 
   /**
@@ -189,6 +189,6 @@ export class ProductsController {
     @CurrentUser() user: { id: number },
     @Body() createProductDto: CreateProductDto,
   ): Promise<ProductResponseDto> {
-    return this.productsService.createProduct(user.id, createProductDto);
+    return this.productsService.create(user.id, createProductDto);
   }
 }
