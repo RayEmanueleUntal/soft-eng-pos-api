@@ -14,6 +14,8 @@ import {
   InvalidExpenseAmountException,
 } from 'src/common/exceptions/expenses';
 import { Prisma } from 'src/generated/prisma/client';
+import { getPaginationParams } from 'src/common/utils';
+import { PaginatedResponseDto } from 'src/common/dto';
 
 @Injectable()
 export class ExpensesService {
@@ -24,7 +26,7 @@ export class ExpensesService {
   /**
    * Log a new expense record in the system.
    */
-  async createExpense(
+  async create(
     dto: CreateExpenseDto,
     staffId: number,
   ): Promise<ExpenseResponseDto> {
@@ -68,19 +70,14 @@ export class ExpensesService {
   /**
    * Fetch paginated expense records based on query parameters.
    */
-  async getExpenses(
+  async findAll(
     queryDto: GetExpensesQueryDto,
   ): Promise<PaginatedExpensesResponseDto> {
-    const {
-      page = 1,
-      limit = 10,
-      category,
-      payment_method,
-      startDate,
-      endDate,
-      search,
-    } = queryDto;
-    const skip = (page - 1) * limit;
+    const { category, payment_method, startDate, endDate, search } = queryDto;
+    const { skip, take, page, limit } = getPaginationParams(
+      queryDto.page,
+      queryDto.limit,
+    );
 
     const where: Prisma.ExpenseWhereInput = {};
 
@@ -113,7 +110,7 @@ export class ExpensesService {
       this.prisma.expense.findMany({
         where,
         skip,
-        take: limit,
+        take,
         orderBy: { date: 'desc' },
         include: {
           staff: {
@@ -137,14 +134,14 @@ export class ExpensesService {
     const totalAmount = sumAggregate._sum.amount
       ? Number(sumAggregate._sum.amount)
       : 0;
-    const totalPages = Math.ceil(total / limit) || 1;
 
     return {
-      data: expenses.map(ExpenseResponseDto.fromEntity),
-      total,
-      page,
-      limit,
-      totalPages,
+      ...PaginatedResponseDto.of(
+        expenses.map((expense) => ExpenseResponseDto.fromEntity(expense)),
+        total,
+        page,
+        limit,
+      ),
       totalAmount,
     };
   }
@@ -152,7 +149,7 @@ export class ExpensesService {
   /**
    * Retrieve single expense details by ID.
    */
-  async getExpenseById(id: number): Promise<ExpenseResponseDto> {
+  async findOne(id: number): Promise<ExpenseResponseDto> {
     const expense = await this.prisma.expense.findUnique({
       where: { id },
       include: {
@@ -177,7 +174,7 @@ export class ExpensesService {
   /**
    * Update an existing expense record.
    */
-  async updateExpense(
+  async update(
     id: number,
     dto: UpdateExpenseDto,
     staffId: number,
@@ -231,7 +228,7 @@ export class ExpensesService {
   /**
    * Remove an expense record.
    */
-  async deleteExpense(id: number, staffId: number): Promise<void> {
+  async remove(id: number, staffId: number): Promise<void> {
     this.logger.log(
       `Deleting expense record #${id} requested by staffId=${staffId}`,
     );

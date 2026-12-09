@@ -24,8 +24,10 @@ import {
 import {
   GetReceiptResponseDto,
   GetTransactionsQueryDto,
-  PaginatedTransactionsResponseDto,
+  TransactionListItemResponseDto,
 } from './dto';
+import { ApiPaginatedResponse } from 'src/common/decorators';
+import { PaginatedResponseDto } from 'src/common/dto';
 
 @ApiTags('Transactions')
 @Controller('transactions')
@@ -50,11 +52,10 @@ export class TransactionsController {
     description:
       'Fetches transaction history with flexible filters (date range, staff, customer, status, transaction type) and optional relation includes (shipments, returns, exchanges).',
   })
-  @ApiOkResponse({
-    type: PaginatedTransactionsResponseDto,
-    description:
-      'Paginated list of transactions with item snapshots and payment records retrieved successfully.',
-  })
+  @ApiPaginatedResponse(
+    TransactionListItemResponseDto,
+    'Paginated list of transactions with item snapshots and payment records retrieved successfully.',
+  )
   @ApiBadRequestResponse({
     description: 'Invalid search filters or query parameters submitted.',
   })
@@ -66,8 +67,8 @@ export class TransactionsController {
   })
   async getTransactions(
     @Query() queryDto: GetTransactionsQueryDto,
-  ): Promise<PaginatedTransactionsResponseDto> {
-    return this.transactionsService.getTransactions(queryDto);
+  ): Promise<PaginatedResponseDto<TransactionListItemResponseDto>> {
+    return this.transactionsService.findAll(queryDto);
   }
 
   /**
@@ -141,7 +142,7 @@ export class TransactionsController {
     const shouldIncludeReturns = String(includeReturns) === 'true';
     const shouldIncludeExchanges = String(includeExchanges) === 'true';
 
-    return await this.transactionsService.getReceipt(
+    return await this.transactionsService.findReceipt(
       id,
       shouldIncludeShipments,
       shouldIncludeReturns,

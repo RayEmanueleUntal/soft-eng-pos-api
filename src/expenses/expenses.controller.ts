@@ -71,7 +71,7 @@ export class ExpensesController {
     @Body() dto: CreateExpenseDto,
     @CurrentUser() user: { id: number },
   ): Promise<ExpenseResponseDto> {
-    return this.expensesService.createExpense(dto, user.id);
+    return this.expensesService.create(dto, user.id);
   }
 
   /**
@@ -95,7 +95,7 @@ export class ExpensesController {
   async getExpenses(
     @Query() queryDto: GetExpensesQueryDto,
   ): Promise<PaginatedExpensesResponseDto> {
-    return this.expensesService.getExpenses(queryDto);
+    return this.expensesService.findAll(queryDto);
   }
 
   /**
@@ -124,7 +124,7 @@ export class ExpensesController {
   async getExpenseById(
     @Param('id', ParseIntPipe) id: number,
   ): Promise<ExpenseResponseDto> {
-    return this.expensesService.getExpenseById(id);
+    return this.expensesService.findOne(id);
   }
 
   /**
@@ -158,7 +158,7 @@ export class ExpensesController {
     @Body() dto: UpdateExpenseDto,
     @CurrentUser() user: { id: number },
   ): Promise<ExpenseResponseDto> {
-    return this.expensesService.updateExpense(id, dto, user.id);
+    return this.expensesService.update(id, dto, user.id);
   }
 
   /**
@@ -188,6 +188,6 @@ export class ExpensesController {
     @Param('id', ParseIntPipe) id: number,
     @CurrentUser() user: { id: number },
   ): Promise<void> {
-    return this.expensesService.deleteExpense(id, user.id);
+    return this.expensesService.remove(id, user.id);
   }
 }

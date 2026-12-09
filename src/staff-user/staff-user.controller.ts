@@ -24,11 +24,11 @@ import { CurrentUser, Roles } from 'src/auth/decorators';
 import {
   CreateStaffUserDto,
   GetStaffUsersQueryDto,
-  PaginatedStaffUsersResponseDto,
   StaffUserResponseDto,
   UpdateStaffUserDto,
 } from './dto';
-import { Idempotent } from 'src/common/decorators';
+import { ApiPaginatedResponse, Idempotent } from 'src/common/decorators';
+import { PaginatedResponseDto } from 'src/common/dto';
 
 @UseGuards(JwtAuthGuard, RolesGuard)
 @ApiTags('Staff Users')
@@ -53,7 +53,7 @@ export class StaffUserController {
   async createStaffUser(
     @Body() createDto: CreateStaffUserDto,
   ): Promise<StaffUserResponseDto> {
-    return this.staffUsersService.createStaffUser(createDto);
+    return this.staffUsersService.create(createDto);
   }
 
   @Get()
@@ -63,14 +63,14 @@ export class StaffUserController {
     description:
       'Retrieves staff user records with optional filters for role, search query, and active status.',
   })
-  @ApiOkResponse({
-    type: PaginatedStaffUsersResponseDto,
-    description: 'Paginated staff list retrieved successfully.',
-  })
+  @ApiPaginatedResponse(
+    StaffUserResponseDto,
+    'Paginated staff list retrieved successfully.',
+  )
   async getAllStaff(
     @Query() queryDto: GetStaffUsersQueryDto,
-  ): Promise<PaginatedStaffUsersResponseDto> {
-    return this.staffUsersService.getAllStaff(queryDto);
+  ): Promise<PaginatedResponseDto<StaffUserResponseDto>> {
+    return this.staffUsersService.findAll(queryDto);
   }
 
   @Get(':id')
@@ -89,7 +89,7 @@ export class StaffUserController {
   async getStaffByID(
     @Param('id', ParseIntPipe) id: number,
   ): Promise<StaffUserResponseDto> {
-    return this.staffUsersService.getStaffByID(id);
+    return this.staffUsersService.findOne(id);
   }
 
   @Patch(':id')
@@ -115,6 +115,6 @@ export class StaffUserController {
     @Param('id', ParseIntPipe) id: number,
     @Body() updateDto: UpdateStaffUserDto,
   ): Promise<StaffUserResponseDto> {
-    return this.staffUsersService.updateStaff(user, id, updateDto);
+    return this.staffUsersService.update(user, id, updateDto);
   }
 }

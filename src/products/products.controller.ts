@@ -11,7 +11,8 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ProductsService } from './products.service';
-import { Idempotent } from 'src/common/decorators';
+import { ApiPaginatedResponse, Idempotent } from 'src/common/decorators';
+import { PaginatedResponseDto } from 'src/common/dto';
 import { CurrentUser, Roles } from 'src/auth/decorators';
 import { AssignedRole as Role } from 'src/generated/prisma/enums';
 import {
@@ -27,7 +28,7 @@ import {
 import {
   CreateProductDto,
   GetProductsDto,
-  PaginatedProductsResponseDto,
+  ProductItemResponseDto,
   ProductResponseDto,
   UpdateProductDto,
   DeleteProductResponseDto,
@@ -48,14 +49,14 @@ export class ProductsController {
   @ApiOperation({
     summary: 'Get all products from inventory based on the query parameters.',
   })
-  @ApiOkResponse({
-    description: 'Paginated list of product items successfully retrieved.',
-    type: PaginatedProductsResponseDto,
-  })
+  @ApiPaginatedResponse(
+    ProductItemResponseDto,
+    'Paginated list of product items successfully retrieved.',
+  )
   getProducts(
     @Query() productsDto: GetProductsDto,
-  ): Promise<PaginatedProductsResponseDto> {
-    return this.productsService.getProducts(productsDto);
+  ): Promise<PaginatedResponseDto<ProductItemResponseDto>> {
+    return this.productsService.findAll(productsDto);
   }
 
   /*
@@ -88,7 +89,7 @@ export class ProductsController {
   async getProductById(
     @Param('id', ParseIntPipe) id: number,
   ): Promise<ProductResponseDto> {
-    return this.productsService.getProductById(id);
+    return this.productsService.findOne(id);
   }
 
   /**
@@ -126,7 +127,7 @@ export class ProductsController {
     @CurrentUser() user: { id: number },
     @Body() updateProductDto: UpdateProductDto,
   ): Promise<ProductResponseDto> {
-    return this.productsService.updateProduct(id, user.id, updateProductDto);
+    return this.productsService.update(id, user.id, updateProductDto);
   }
 
   /**
@@ -156,7 +157,7 @@ export class ProductsController {
     @CurrentUser() user: { id: number },
     @Query() queryDto: DeleteProductQueryDto,
   ): Promise<DeleteProductResponseDto> {
-    return this.productsService.deleteProduct(id, user.id, queryDto);
+    return this.productsService.remove(id, user.id, queryDto);
   }
 
   /**
@@ -188,6 +189,6 @@ export class ProductsController {
     @CurrentUser() user: { id: number },
     @Body() createProductDto: CreateProductDto,
   ): Promise<ProductResponseDto> {
-    return this.productsService.createProduct(user.id, createProductDto);
+    return this.productsService.create(user.id, createProductDto);
   }
 }

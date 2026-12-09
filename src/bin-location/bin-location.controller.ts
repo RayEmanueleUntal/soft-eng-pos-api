@@ -4,9 +4,10 @@ import {
   BinLocationResponseDto,
   CreateBinLocDto,
   GetBinLocationsQueryDto,
-  PaginatedBinLocationsResponseDto,
   SearchBinLocQueryDto,
 } from './dto';
+import { ApiPaginatedResponse } from 'src/common/decorators';
+import { PaginatedResponseDto } from 'src/common/dto';
 import { JwtAuthGuard, RolesGuard } from 'src/auth/guards';
 import { Roles } from 'src/auth/decorators';
 import { AssignedRole as Role } from 'src/generated/prisma/enums';
@@ -42,7 +43,7 @@ export class BinLocationController {
   async createBinLocation(
     @Body() createBinDto: CreateBinLocDto,
   ): Promise<BinLocationResponseDto> {
-    return this.binLocationService.createBinLocation(createBinDto);
+    return this.binLocationService.create(createBinDto);
   }
 
   @Get('search')
@@ -69,13 +70,13 @@ export class BinLocationController {
     summary: 'Get paginated list of bin locations',
     description: 'Retrieves all bin locations ordered by aisle and shelf.',
   })
-  @ApiOkResponse({
-    type: PaginatedBinLocationsResponseDto,
-    description: 'Paginated list of bin locations retrieved successfully.',
-  })
+  @ApiPaginatedResponse(
+    BinLocationResponseDto,
+    'Paginated list of bin locations retrieved successfully.',
+  )
   async getAllBinLocations(
     @Query() queryDto: GetBinLocationsQueryDto,
-  ): Promise<PaginatedBinLocationsResponseDto> {
-    return this.binLocationService.getAllBinLocations(queryDto);
+  ): Promise<PaginatedResponseDto<BinLocationResponseDto>> {
+    return this.binLocationService.findAll(queryDto);
   }
 }

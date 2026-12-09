@@ -5,10 +5,9 @@ import {
   IsInt,
   IsOptional,
   IsPositive,
-  Min,
-  Max,
   IsDateString,
 } from 'class-validator';
+import { PaginationQueryDto } from 'src/common/dto';
 import { SortOrder } from 'src/common/enums';
 import { POStatus } from 'src/generated/prisma/client';
 
@@ -19,7 +18,9 @@ export enum PurchaseOrderSortBy {
   ID = 'id',
 }
 
-export class GetPurchaseOrdersQueryDto {
+export class GetPurchaseOrdersQueryDto extends PaginationQueryDto {
+  // page (default 1) and limit (default 10, max 100) are inherited
+
   @ApiPropertyOptional({ enum: POStatus, example: POStatus.PENDING })
   @IsOptional()
   @IsEnum(POStatus)
@@ -67,19 +68,4 @@ export class GetPurchaseOrdersQueryDto {
   @IsOptional()
   @IsEnum(SortOrder)
   sortOrder?: SortOrder = SortOrder.DESC;
-
-  @ApiPropertyOptional({ example: 1, default: 1 })
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  page?: number = 1;
-
-  @ApiPropertyOptional({ example: 10, default: 10 })
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  @Max(100)
-  limit?: number = 10;
 }

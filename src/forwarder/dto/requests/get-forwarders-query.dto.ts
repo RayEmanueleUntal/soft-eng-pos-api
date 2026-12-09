@@ -9,9 +9,13 @@ import {
   Min,
 } from 'class-validator';
 import { Transform, Type } from 'class-transformer';
+import { PaginationQueryDto } from 'src/common/dto';
 import { SortOrder } from 'src/common/enums';
 
-export class GetForwardersQueryDto {
+export class GetForwardersQueryDto extends PaginationQueryDto {
+  // page (default 1) is inherited from PaginationQueryDto.
+  // limit is re-declared below only to keep the forwarders default of 20.
+
   @ApiPropertyOptional({
     description: 'Search filter by company name or contact info.',
     example: 'LBC',
@@ -44,18 +48,17 @@ export class GetForwardersQueryDto {
   @IsEnum(SortOrder)
   sortOrder?: SortOrder;
 
-  @ApiPropertyOptional({ default: 1, minimum: 1 })
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  page?: number = 1;
-
-  @ApiPropertyOptional({ default: 20, minimum: 1, maximum: 100 })
+  @ApiPropertyOptional({
+    description: 'Number of records per page',
+    default: 20,
+    minimum: 1,
+    maximum: 100,
+    example: 20,
+  })
   @IsOptional()
   @Type(() => Number)
   @IsInt()
   @Min(1)
   @Max(100)
-  limit?: number = 20;
+  limit: number = 20;
 }

@@ -25,13 +25,13 @@ import {
 } from '@nestjs/swagger';
 import { JwtAuthGuard, RolesGuard } from 'src/auth/guards';
 import { SuppliersService } from './suppliers.service';
-import { Idempotent } from 'src/common/decorators';
+import { ApiPaginatedResponse, Idempotent } from 'src/common/decorators';
+import { PaginatedResponseDto } from 'src/common/dto';
 import { AssignedRole as Role } from 'src/generated/prisma/enums';
 import { CurrentUser, Roles } from 'src/auth/decorators';
 import {
   CreateSupplierDto,
   GetSuppliersDto,
-  PaginatedSuppliersResponseDto,
   SupplierResponseDto,
   UpdateSupplierDto,
 } from './dto';
@@ -88,14 +88,11 @@ export class SuppliersController {
     description:
       'Retrieves paginated list of suppliers with optional search and active status filters.',
   })
-  @ApiOkResponse({
-    description: 'Suppliers retrieved',
-    type: PaginatedSuppliersResponseDto,
-  })
+  @ApiPaginatedResponse(SupplierResponseDto, 'Suppliers retrieved')
   @ApiUnauthorizedResponse({ description: 'JWT authentication required' })
   async findAll(
     @Query() query: GetSuppliersDto,
-  ): Promise<PaginatedSuppliersResponseDto> {
+  ): Promise<PaginatedResponseDto<SupplierResponseDto>> {
     return this.suppliersService.findAll(query);
   }
 

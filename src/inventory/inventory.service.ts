@@ -11,7 +11,6 @@ import {
   AssignBinResponseDto,
   GetStockMovementsDto,
   LowStockAlertsResponseDto,
-  PaginatedStockMovementsResponseDto,
   StockMovementSortBy,
   StockOutDto,
 } from './dto';
@@ -24,6 +23,8 @@ import { Product, ProductUom } from 'src/generated/prisma/client';
 import { StockMovementResponseDto } from './dto/responses/stock-movement-response.dto';
 import { InsufficientStockException } from 'src/common/exceptions';
 import { SortOrder } from 'src/common/enums';
+import { getPaginationParams } from 'src/common/utils';
+import { PaginatedResponseDto } from 'src/common/dto';
 
 // Extended Product type including configured uoms relation
 type ProductWithUoms = Product & { uoms: ProductUom[] };
@@ -444,7 +445,7 @@ export class InventoryService {
   /*
   Retrieve products whose current quantity falls below ROP
   */
-  async getProductsBelowROP() {
+  async findBelowReorderPoint() {
     this.logger.debug('Fetching products below reorder point');
 
     const products = await this.prisma.product.findMany({
@@ -464,9 +465,9 @@ export class InventoryService {
   /*
   Retrieve paginated stock movement audit history
   */
-  async getStockMovements(
+  async findAllMovements(
     queryDto: GetStockMovementsDto,
-  ): Promise<PaginatedStockMovementsResponseDto> {
+  ): Promise<PaginatedResponseDto<StockMovementResponseDto>> {
     const {
       productId,
       type,
@@ -477,9 +478,11 @@ export class InventoryService {
       endDate,
       sortBy = StockMovementSortBy.DATE,
       sortOrder = SortOrder.DESC,
-      page = 1,
-      limit = 20,
     } = queryDto;
+    const { skip, take, page, limit } = getPaginationParams(
+      queryDto.page,
+      queryDto.limit,
+    );
 
     this.logger.debug('Fetching stock movement history', { filters: queryDto });
 
@@ -512,13 +515,11 @@ export class InventoryService {
         ? [{ product: { name: sortOrder } }, { id: 'desc' }]
         : [{ [sortBy]: sortOrder }, { id: 'desc' }];
 
-    const skip = (page - 1) * limit;
-
     const [movements, total] = await this.prisma.$transaction([
       this.prisma.stockMovement.findMany({
         where,
         skip,
-        take: limit,
+        take,
         orderBy,
         include: {
           product: true,
@@ -529,8 +530,10 @@ export class InventoryService {
       this.prisma.stockMovement.count({ where }),
     ]);
 
-    return PaginatedStockMovementsResponseDto.fromEntities(
-      movements,
+    return PaginatedResponseDto.of(
+      movements.map((movement) =>
+        StockMovementResponseDto.fromEntity(movement),
+      ),
       total,
       page,
       limit,

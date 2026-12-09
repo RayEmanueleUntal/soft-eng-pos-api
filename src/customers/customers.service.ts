@@ -15,20 +15,20 @@ import {
   CustomerSortBy,
   GetCustomerDto,
   GetCustomerPaymentsDto,
-  PaginatedCustomerPaymentsResponseDto,
   UpdateCustomerDto,
 } from './dto';
 import { CustomerType, PaymentMethod } from 'src/generated/prisma/client';
 import { CustomerResponseDto } from './dto/response/customer-response.dto';
 import { Prisma } from 'src/generated/prisma/client';
 import { CreditStatus, AssignedRole as Role } from 'src/generated/prisma/enums';
-import { PaginatedCustomerResponseDto } from './dto/response/paginated-customer-response.dto';
 import {
   DuplicateCustomerException,
   InvalidPaymentAmountException,
   WholesaleProfileNotFoundException,
 } from 'src/common/exceptions';
 import { SortOrder } from 'src/common/enums';
+import { getPaginationParams } from 'src/common/utils';
+import { PaginatedResponseDto } from 'src/common/dto';
 
 @Injectable()
 export class CustomersService {
@@ -45,7 +45,7 @@ export class CustomersService {
   /*
    Create a new Customer record with an optional Wholesale profile
    */
-  async createCustomer(
+  async create(
     userId: number,
     userRole: Role,
     customerDto: CreateCustomerDto,
@@ -119,10 +119,10 @@ export class CustomersService {
   /**
    * Retrieve customers with multi-keyword search, strict filters, and pagination
    */
-  async getCustomers(
+  async findAll(
     userId: number,
     queryDto: GetCustomerDto,
-  ): Promise<PaginatedCustomerResponseDto> {
+  ): Promise<PaginatedResponseDto<CustomerResponseDto>> {
     const {
       search,
       name,
@@ -131,9 +131,11 @@ export class CustomersService {
       company_name,
       sortBy = CustomerSortBy.CREATED_AT,
       sortOrder = SortOrder.DESC,
-      page = 1,
-      limit = 10,
     } = queryDto;
+    const { skip, take, page, limit } = getPaginationParams(
+      queryDto.page,
+      queryDto.limit,
+    );
 
     this.logger.log(
       `User #${userId} requesting customer list (page=${page}, limit=${limit}, search="${search ?? ''}", type="${type ?? 'ALL'}", sortBy="${sortBy}", sortOrder="${sortOrder}")`,
@@ -190,7 +192,6 @@ export class CustomersService {
       andConditions.length > 0 ? { AND: andConditions } : {};
 
     const orderBy = this.buildCustomerOrderBy(sortBy, sortOrder);
-    const skip = (page - 1) * limit;
 
     // 3. Execute count and findMany in a transaction for accuracy
     const [total, customers] = await this.prisma.$transaction([
@@ -198,7 +199,7 @@ export class CustomersService {
       this.prisma.customer.findMany({
         where,
         skip,
-        take: limit,
+        take,
         orderBy,
         include: {
           wholesale: true,
@@ -210,13 +211,12 @@ export class CustomersService {
       `Retrieved ${customers.length} of ${total} customers matching criteria for User #${userId}`,
     );
 
-    return {
-      data: customers.map(CustomerResponseDto.fromEntity),
+    return PaginatedResponseDto.of(
+      customers.map((customer) => CustomerResponseDto.fromEntity(customer)),
       total,
       page,
       limit,
-      totalPages: Math.ceil(total / limit) || 1,
-    };
+    );
   }
 
   /**
@@ -255,7 +255,7 @@ export class CustomersService {
    *
    * @param customerId Primary key ID of the customer
    */
-  async getCustomerById(customerId: number): Promise<CustomerResponseDto> {
+  async findOne(customerId: number): Promise<CustomerResponseDto> {
     this.logger.log(`Fetching Customer details for ID #${customerId}`);
 
     const customer = await this.prisma.customer.findUnique({
@@ -278,7 +278,7 @@ export class CustomersService {
   /**
    * Update an existing Customer by ID
    */
-  async updateCustomer(
+  async update(
     customerId: number,
     userId: number,
     userRole: Role,
@@ -609,11 +609,14 @@ export class CustomersService {
   /**
    * Retrieves paginated credit settlement payment ledger for a specific wholesale customer.
    */
-  async getWholesaleCustomerPayments(
+  async findAllPayments(
     customerId: number,
     queryDto: GetCustomerPaymentsDto,
-  ): Promise<PaginatedCustomerPaymentsResponseDto> {
-    const { page = 1, limit = 10 } = queryDto;
+  ): Promise<PaginatedResponseDto<CustomerPaymentResponseDto>> {
+    const { skip, take, page, limit } = getPaginationParams(
+      queryDto.page,
+      queryDto.limit,
+    );
 
     // Verify wholesale account exists
     const wholesaleExists = await this.prisma.wholeSaleCustomer.findUnique({
@@ -624,8 +627,6 @@ export class CustomersService {
       throw new WholesaleProfileNotFoundException(customerId);
     }
 
-    const skip = (page - 1) * limit;
-
     const [total, payments] = await this.prisma.$transaction([
       this.prisma.customerPayment.count({
         where: { wholesaleCustId: customerId },
@@ -633,18 +634,17 @@ export class CustomersService {
       this.prisma.customerPayment.findMany({
         where: { wholesaleCustId: customerId },
         skip,
-        take: limit,
+        take,
         orderBy: { payment_date: 'desc' },
       }),
     ]);
 
-    return {
-      data: payments.map(CustomerPaymentResponseDto.fromEntity),
+    return PaginatedResponseDto.of(
+      payments.map((payment) => CustomerPaymentResponseDto.fromEntity(payment)),
       total,
       page,
       limit,
-      totalPages: Math.ceil(total / limit) || 1,
-    };
+    );
   }
 
   /**

@@ -12,7 +12,8 @@ import {
 import { CustomersService } from './customers.service';
 import { JwtAuthGuard, RolesGuard } from 'src/auth/guards';
 import { AssignedRole, AssignedRole as Role } from 'src/generated/prisma/enums';
-import { Idempotent } from 'src/common/decorators';
+import { ApiPaginatedResponse, Idempotent } from 'src/common/decorators';
+import { PaginatedResponseDto } from 'src/common/dto';
 import {
   ApiBadRequestResponse,
   ApiConflictResponse,
@@ -33,10 +34,8 @@ import {
   CustomerPaymentResponseDto,
   GetCustomerDto,
   GetCustomerPaymentsDto,
-  PaginatedCustomerPaymentsResponseDto,
   UpdateCustomerDto,
 } from './dto';
-import { PaginatedCustomerResponseDto } from './dto/response/paginated-customer-response.dto';
 
 @Controller('customers')
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -71,7 +70,7 @@ export class CustomersController {
     console.log(user.id);
     console.log(user.assigned_role);
     console.log(user.username);
-    return this.customerService.createCustomer(
+    return this.customerService.create(
       user.id,
       user.assigned_role,
       customerDto,
@@ -87,15 +86,12 @@ export class CustomersController {
     summary: 'Get paginated customers list',
     description: 'Retrieves customers with search and filter parameters.',
   })
-  @ApiOkResponse({
-    description: 'List of customers retrieved',
-    type: PaginatedCustomerResponseDto,
-  })
+  @ApiPaginatedResponse(CustomerResponseDto, 'List of customers retrieved')
   getCustomers(
     @CurrentUser() user: { id: number },
     @Query() queryDto: GetCustomerDto,
-  ): Promise<PaginatedCustomerResponseDto> {
-    return this.customerService.getCustomers(user.id, queryDto);
+  ): Promise<PaginatedResponseDto<CustomerResponseDto>> {
+    return this.customerService.findAll(user.id, queryDto);
   }
 
   /**
@@ -109,16 +105,13 @@ export class CustomersController {
       'Retrieves paginated ledger of credit settlement payments for a wholesale customer.',
   })
   @ApiParam({ name: 'customerId', type: Number, example: 42 })
-  @ApiOkResponse({ type: PaginatedCustomerPaymentsResponseDto })
+  @ApiPaginatedResponse(CustomerPaymentResponseDto)
   @ApiNotFoundResponse({ description: 'Wholesale customer not found.' })
   async getWholesaleCustomerPayments(
     @Param('customerId', ParseIntPipe) customerId: number,
     @Query() queryDto: GetCustomerPaymentsDto,
-  ): Promise<PaginatedCustomerPaymentsResponseDto> {
-    return this.customerService.getWholesaleCustomerPayments(
-      customerId,
-      queryDto,
-    );
+  ): Promise<PaginatedResponseDto<CustomerPaymentResponseDto>> {
+    return this.customerService.findAllPayments(customerId, queryDto);
   }
 
   /**
@@ -181,7 +174,7 @@ export class CustomersController {
   async getCustomerById(
     @Param('id', ParseIntPipe) id: number,
   ): Promise<CustomerResponseDto> {
-    return this.customerService.getCustomerById(id);
+    return this.customerService.findOne(id);
   }
 
   /**
@@ -216,7 +209,7 @@ export class CustomersController {
     @CurrentUser() user: { id: number; assigned_role: Role },
     @Body() updateCustomerDto: UpdateCustomerDto,
   ): Promise<CustomerResponseDto> {
-    return this.customerService.updateCustomer(
+    return this.customerService.update(
       id,
       user.id,
       user.assigned_role,

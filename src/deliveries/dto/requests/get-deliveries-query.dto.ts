@@ -3,19 +3,20 @@ import { Type } from 'class-transformer';
 import {
   IsInt,
   IsOptional,
-  Min,
-  Max,
   IsDateString,
   IsPositive,
   IsEnum,
 } from 'class-validator';
+import { PaginationQueryDto } from 'src/common/dto';
 import { SortOrder } from 'src/common/enums';
 
 export enum DeliverySortField {
   DELIVERY_DATE = 'delivery_date',
 }
 
-export class GetDeliveriesQueryDto {
+export class GetDeliveriesQueryDto extends PaginationQueryDto {
+  // page (default 1) and limit (default 10, max 100) are inherited
+
   @ApiPropertyOptional({
     example: 12,
     description: 'Filter deliveries by Purchase Order ID',
@@ -62,19 +63,4 @@ export class GetDeliveriesQueryDto {
   @IsOptional()
   @IsEnum(SortOrder)
   sortOrder?: SortOrder = SortOrder.DESC;
-
-  @ApiPropertyOptional({ example: 1, default: 1 })
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  page?: number = 1;
-
-  @ApiPropertyOptional({ example: 10, default: 10 })
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  @Max(100)
-  limit?: number = 10;
 }

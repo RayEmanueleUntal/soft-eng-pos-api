@@ -36,7 +36,7 @@ export class ProductCategoriesController {
     description: 'List of all categories retrieved successfully.',
   })
   async getAllCategories(): Promise<GetProductCategoryResponseDto[]> {
-    return this.productCategoriesService.getAllCategories();
+    return this.productCategoriesService.findAll();
   }
 
   @Get('search')
@@ -55,7 +55,7 @@ export class ProductCategoriesController {
   async getCategoryByName(
     @Query() queryDto: GetCategoryByNameQueryDto,
   ): Promise<GetProductCategoryResponseDto> {
-    return this.productCategoriesService.getCategoryByName(queryDto);
+    return this.productCategoriesService.findByName(queryDto);
   }
 
   @Get(':id')
@@ -73,6 +73,6 @@ export class ProductCategoriesController {
   async getCategory(
     @Param('id', ParseIntPipe) id: number,
   ): Promise<GetCategoryByNameQueryDto> {
-    return this.productCategoriesService.getCategory(id);
+    return this.productCategoriesService.findOne(id);
   }
 }

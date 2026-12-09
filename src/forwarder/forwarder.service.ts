@@ -4,7 +4,6 @@ import {
   CreateForwarderDto,
   ForwarderResponseDto,
   GetForwardersQueryDto,
-  PaginatedForwardersResponseDto,
   UpdateForwarderDto,
 } from './dto';
 import {
@@ -12,6 +11,8 @@ import {
   ForwarderNotFoundException,
 } from 'src/common/exceptions';
 import { Prisma } from 'src/generated/prisma/client';
+import { PaginatedResponseDto } from 'src/common/dto';
+import { getPaginationParams } from 'src/common/utils';
 
 @Injectable()
 export class ForwarderService {
@@ -22,7 +23,7 @@ export class ForwarderService {
   /**
    * Registers a new freight forwarder or courier company in the system directory.
    */
-  async createForwarder(
+  async create(
     dto: CreateForwarderDto,
     userId: number,
   ): Promise<ForwarderResponseDto> {
@@ -57,11 +58,14 @@ export class ForwarderService {
   /**
    * Retrieves a paginated list of forwarders with optional search and active status filters.
    */
-  async findAllForwarders(
+  async findAll(
     query: GetForwardersQueryDto,
-  ): Promise<PaginatedForwardersResponseDto> {
-    const { search, is_active, sortOrder, page = 1, limit = 20 } = query;
-    const skip = (page - 1) * limit;
+  ): Promise<PaginatedResponseDto<ForwarderResponseDto>> {
+    const { search, is_active, sortOrder } = query;
+    const { skip, take, page, limit } = getPaginationParams(
+      query.page,
+      query.limit,
+    );
 
     const where: any = {};
 
@@ -87,26 +91,23 @@ export class ForwarderService {
       this.prisma.forwarder.findMany({
         where,
         skip,
-        take: limit,
+        take,
         orderBy,
       }),
     ]);
 
-    return {
-      data: forwarders.map(ForwarderResponseDto.fromEntity),
-      meta: {
-        total,
-        page,
-        limit,
-        totalPages: Math.ceil(total / limit),
-      },
-    };
+    return PaginatedResponseDto.of(
+      forwarders.map((forwarder) => ForwarderResponseDto.fromEntity(forwarder)),
+      total,
+      page,
+      limit,
+    );
   }
 
   /**
    * Retrieves a single forwarder by ID.
    */
-  async findForwarderById(id: number): Promise<ForwarderResponseDto> {
+  async findOne(id: number): Promise<ForwarderResponseDto> {
     const forwarder = await this.prisma.forwarder.findUnique({ where: { id } });
 
     if (!forwarder) {
@@ -119,7 +120,7 @@ export class ForwarderService {
   /**
    * Updates an existing forwarder's contact details, name, or active status.
    */
-  async updateForwarder(
+  async update(
     id: number,
     dto: UpdateForwarderDto,
     userId: number,
@@ -170,7 +171,7 @@ export class ForwarderService {
    * - Hard deletes if no shipments are linked.
    * - Soft deletes (sets is_active = false) if shipments exist to maintain database referential integrity.
    */
-  async deleteForwarder(
+  async remove(
     id: number,
     userId: number,
   ): Promise<{ message: string; softDeleted: boolean }> {

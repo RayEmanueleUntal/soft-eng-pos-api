@@ -26,11 +26,11 @@ import { JwtAuthGuard, RolesGuard } from 'src/auth/guards';
 import { PurchaseOrdersService } from './purchase-orders.service';
 import { CurrentUser, Roles } from 'src/auth/decorators';
 import { AssignedRole as Role } from 'src/generated/prisma/enums';
-import { Idempotent } from 'src/common/decorators';
+import { ApiPaginatedResponse, Idempotent } from 'src/common/decorators';
+import { PaginatedResponseDto } from 'src/common/dto';
 import {
   CreatePurchaseOrderDto,
   GetPurchaseOrdersQueryDto,
-  PaginatedPurchaseOrdersResponseDto,
   PurchaseOrderResponseDto,
   UpdatePOStatusDto,
 } from './dto';
@@ -112,7 +112,7 @@ export class PurchaseOrdersController {
     @Body() dto: CreatePurchaseOrderDto,
     @CurrentUser() user: { id: number },
   ): Promise<PurchaseOrderResponseDto> {
-    return this.purchaseOrdersService.createPurchaseOrder(dto, user.id);
+    return this.purchaseOrdersService.create(dto, user.id);
   }
 
   /**
@@ -125,10 +125,10 @@ export class PurchaseOrdersController {
     description:
       'Retrieves a paginated list of Purchase Orders with optional filtering by status, supplier ID, or order date range.',
   })
-  @ApiOkResponse({
-    description: 'Purchase Orders list retrieved successfully.',
-    type: PaginatedPurchaseOrdersResponseDto,
-  })
+  @ApiPaginatedResponse(
+    PurchaseOrderResponseDto,
+    'Purchase Orders list retrieved successfully.',
+  )
   @ApiUnauthorizedResponse({
     description: 'Authentication credentials missing or invalid.',
   })
@@ -137,8 +137,8 @@ export class PurchaseOrdersController {
   })
   async getAllPurchaseOrders(
     @Query() query: GetPurchaseOrdersQueryDto,
-  ): Promise<PaginatedPurchaseOrdersResponseDto> {
-    return this.purchaseOrdersService.getAllPurchaseOrders(query);
+  ): Promise<PaginatedResponseDto<PurchaseOrderResponseDto>> {
+    return this.purchaseOrdersService.findAll(query);
   }
 
   /**
@@ -173,7 +173,7 @@ export class PurchaseOrdersController {
   async getPurchaseOrderById(
     @Param('id', ParseIntPipe) id: number,
   ): Promise<PurchaseOrderResponseDto> {
-    return this.purchaseOrdersService.getPurchaseOrderById(id);
+    return this.purchaseOrdersService.findOne(id);
   }
 
   /**
@@ -229,6 +229,6 @@ export class PurchaseOrdersController {
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: UpdatePOStatusDto,
   ): Promise<PurchaseOrderResponseDto> {
-    return this.purchaseOrdersService.updatePurchaseOrderStatus(id, dto);
+    return this.purchaseOrdersService.updateStatus(id, dto);
   }
 }

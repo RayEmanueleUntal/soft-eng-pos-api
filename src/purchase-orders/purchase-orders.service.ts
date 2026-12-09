@@ -8,7 +8,6 @@ import { PrismaService } from 'src/prisma/prisma.service';
 import {
   CreatePurchaseOrderDto,
   GetPurchaseOrdersQueryDto,
-  PaginatedPurchaseOrdersResponseDto,
   PurchaseOrderResponseDto,
   PurchaseOrderSortBy,
   UpdatePOStatusDto,
@@ -27,6 +26,8 @@ import { POStatus, UnitOfMeasure } from 'src/generated/prisma/enums';
 import { Prisma } from 'src/generated/prisma/client';
 import { PurchaseOrderNoDeliveriesException } from 'src/common/exceptions/procurement/purchase-order-no-deliveries.exception';
 import { SortOrder } from 'src/common/enums';
+import { getPaginationParams } from 'src/common/utils';
+import { PaginatedResponseDto } from 'src/common/dto';
 
 @Injectable()
 export class PurchaseOrdersService {
@@ -38,7 +39,7 @@ export class PurchaseOrdersService {
    * Creates a new Purchase Order along with its associated line items inside an atomic database transaction.
    * Handles UoM conversion snapshot calculations and unit cost fallback resolution.
    */
-  async createPurchaseOrder(
+  async create(
     dto: CreatePurchaseOrderDto,
     staffId: number,
   ): Promise<PurchaseOrderResponseDto> {
@@ -268,7 +269,7 @@ export class PurchaseOrdersService {
   /**
    * Retrieves a single Purchase Order by its ID.
    */
-  async getPurchaseOrderById(id: number): Promise<PurchaseOrderResponseDto> {
+  async findOne(id: number): Promise<PurchaseOrderResponseDto> {
     const po = await this.prisma.purchaseOrder.findUnique({
       where: { id },
       include: {
@@ -299,12 +300,13 @@ export class PurchaseOrdersService {
   /**
    * Retrieves a paginated list of Purchase Orders with optional status, supplier, date filtering, and dynamic sorting.
    */
-  async getAllPurchaseOrders(
+  async findAll(
     query: GetPurchaseOrdersQueryDto,
-  ): Promise<PaginatedPurchaseOrdersResponseDto> {
-    const page = query.page ?? 1;
-    const limit = query.limit ?? 10;
-    const skip = (page - 1) * limit;
+  ): Promise<PaginatedResponseDto<PurchaseOrderResponseDto>> {
+    const { skip, take, page, limit } = getPaginationParams(
+      query.page,
+      query.limit,
+    );
     const sortBy = query.sortBy ?? PurchaseOrderSortBy.ORDER_DATE;
     const sortOrder = query.sortOrder ?? SortOrder.DESC;
 
@@ -365,7 +367,7 @@ export class PurchaseOrdersService {
         PurchaseOrderResponseDto.fromEntity(order),
       );
 
-      return PaginatedPurchaseOrdersResponseDto.fromEntity(
+      return PaginatedResponseDto.of(
         formattedOrders,
         orders.total,
         page,
@@ -381,7 +383,7 @@ export class PurchaseOrdersService {
       this.prisma.purchaseOrder.findMany({
         where,
         skip,
-        take: limit,
+        take,
         orderBy,
         include: poInclude,
       }),
@@ -391,12 +393,7 @@ export class PurchaseOrdersService {
       PurchaseOrderResponseDto.fromEntity(order),
     );
 
-    return PaginatedPurchaseOrdersResponseDto.fromEntity(
-      formattedOrders,
-      total,
-      page,
-      limit,
-    );
+    return PaginatedResponseDto.of(formattedOrders, total, page, limit);
   }
 
   /**
@@ -487,7 +484,7 @@ export class PurchaseOrdersService {
    * Updates the status of an existing Purchase Order (e.g., cancelling a pending order).
    * Enforces immutability: orders that are already FULFILLED or CANCELLED cannot be updated.
    */
-  async updatePurchaseOrderStatus(
+  async updateStatus(
     id: number,
     dto: UpdatePOStatusDto,
   ): Promise<PurchaseOrderResponseDto> {

@@ -9,10 +9,11 @@ import {
   BinLocationResponseDto,
   CreateBinLocDto,
   GetBinLocationsQueryDto,
-  PaginatedBinLocationsResponseDto,
   SearchBinLocQueryDto,
 } from './dto';
 import { Prisma } from 'src/generated/prisma/client';
+import { PaginatedResponseDto } from 'src/common/dto';
+import { getPaginationParams } from 'src/common/utils';
 
 @Injectable()
 export class BinLocationService {
@@ -23,9 +24,7 @@ export class BinLocationService {
   /**
    * Create a new bin location record.
    */
-  async createBinLocation(
-    createBinDto: CreateBinLocDto,
-  ): Promise<BinLocationResponseDto> {
+  async create(createBinDto: CreateBinLocDto): Promise<BinLocationResponseDto> {
     const { aisle_number, shelf_location } = createBinDto;
     this.logger.log(
       `Creating bin location - Aisle: "\({aisle_number}", Shelf: "\){shelf_location}"`,
@@ -99,15 +98,18 @@ export class BinLocationService {
   /**
    * Retrieve paginated and indexed list of bin locations.
    */
-  async getAllBinLocations(
+  async findAll(
     queryDto: GetBinLocationsQueryDto,
-  ): Promise<PaginatedBinLocationsResponseDto> {
-    const { page, limit, search } = queryDto;
-    this.logger.log(
-      `Fetching bin locations - Page: \({page}, Limit:\){limit}, Search: "${search ?? ''}"`,
+  ): Promise<PaginatedResponseDto<BinLocationResponseDto>> {
+    const { search } = queryDto;
+    const { skip, take, page, limit } = getPaginationParams(
+      queryDto.page,
+      queryDto.limit,
     );
 
-    const skip = (page - 1) * limit;
+    this.logger.log(
+      `Fetching bin locations - Page: ${page}, Limit: ${limit}, Search: "${search ?? ''}"`,
+    );
 
     const where: Prisma.BinLocationWhereInput = search
       ? {
@@ -123,18 +125,20 @@ export class BinLocationService {
         this.prisma.binLocation.findMany({
           where,
           skip,
-          take: limit,
+          take,
           orderBy: [{ aisle_number: 'asc' }, { shelf_location: 'asc' }],
         }),
         this.prisma.binLocation.count({ where }),
       ]);
 
       this.logger.log(
-        `Retrieved \({binLocations.length} bin locations out of\){total} total records.`,
+        `Retrieved ${binLocations.length} bin locations out of ${total} total records.`,
       );
 
-      return PaginatedBinLocationsResponseDto.fromEntities(
-        binLocations,
+      return PaginatedResponseDto.of(
+        binLocations.map((binLocation) =>
+          BinLocationResponseDto.fromEntity(binLocation),
+        ),
         total,
         page,
         limit,

@@ -6,36 +6,11 @@ import {
   IsInt,
   IsOptional,
   IsString,
-  Max,
-  Min,
 } from 'class-validator';
+import { PaginationQueryDto } from 'src/common/dto';
 import { TransactionStatus, TransactionType } from 'src/generated/prisma/enums';
 
-export class GetTransactionsQueryDto {
-  @ApiPropertyOptional({
-    default: 1,
-    minimum: 1,
-    description: 'Page number for pagination',
-  })
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  page: number = 1;
-
-  @ApiPropertyOptional({
-    default: 10,
-    minimum: 1,
-    maximum: 100,
-    description: 'Number of records per page',
-  })
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  @Max(100)
-  limit: number = 10;
-
+export class GetTransactionsQueryDto extends PaginationQueryDto {
   @ApiPropertyOptional({
     description:
       'Filter by search query (matches invoice number or customer name)',

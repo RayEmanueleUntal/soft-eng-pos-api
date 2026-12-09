@@ -10,6 +10,7 @@ import {
   Max,
   Min,
 } from 'class-validator';
+import { PaginationQueryDto } from 'src/common/dto';
 import { SortOrder } from 'src/common/enums';
 
 export enum ProductSortBy {
@@ -21,7 +22,10 @@ export enum ProductSortBy {
   CURRENT_QUANTITY = 'current_quantity',
 }
 
-export class GetProductsDto {
+export class GetProductsDto extends PaginationQueryDto {
+  // page (default 1) is inherited from PaginationQueryDto.
+  // limit is re-declared below only to keep the products default of 15.
+
   @IsOptional()
   @IsString()
   @ApiProperty({ example: 'Hex Bolt M8-1.25 x 30mm' })
@@ -83,18 +87,17 @@ export class GetProductsDto {
   })
   sortOrder?: SortOrder = SortOrder.DESC;
 
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  @ApiProperty({ example: 1 })
-  page?: number = 1;
-
+  @ApiPropertyOptional({
+    description: 'Number of records per page',
+    default: 15,
+    minimum: 1,
+    maximum: 100,
+    example: 15,
+  })
   @IsOptional()
   @Type(() => Number)
   @IsInt()
   @Min(1)
   @Max(100)
-  @ApiProperty({ example: 12 })
-  limit?: number = 15;
+  limit: number = 15;
 }

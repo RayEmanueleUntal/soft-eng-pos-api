@@ -31,10 +31,10 @@ import {
   CreateForwarderDto,
   ForwarderResponseDto,
   GetForwardersQueryDto,
-  PaginatedForwardersResponseDto,
   UpdateForwarderDto,
 } from './dto';
-import { Idempotent } from 'src/common/decorators';
+import { ApiPaginatedResponse, Idempotent } from 'src/common/decorators';
+import { PaginatedResponseDto } from 'src/common/dto';
 
 @ApiTags('Forwarders')
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -72,7 +72,7 @@ export class ForwarderController {
     @CurrentUser() user: { id: number },
     @Body() dto: CreateForwarderDto,
   ): Promise<ForwarderResponseDto> {
-    return await this.forwarderService.createForwarder(dto, user.id);
+    return await this.forwarderService.create(dto, user.id);
   }
 
   /**
@@ -93,15 +93,15 @@ export class ForwarderController {
     description:
       'Returns forwarder profiles filtered by active state or search query.',
   })
-  @ApiOkResponse({
-    description: 'List of forwarders retrieved successfully.',
-    type: PaginatedForwardersResponseDto,
-  })
+  @ApiPaginatedResponse(
+    ForwarderResponseDto,
+    'List of forwarders retrieved successfully.',
+  )
   @ApiUnauthorizedResponse({ description: 'Missing or invalid JWT token.' })
   async findAllForwarders(
     @Query() query: GetForwardersQueryDto,
-  ): Promise<PaginatedForwardersResponseDto> {
-    return await this.forwarderService.findAllForwarders(query);
+  ): Promise<PaginatedResponseDto<ForwarderResponseDto>> {
+    return await this.forwarderService.findAll(query);
   }
 
   /**
@@ -132,7 +132,7 @@ export class ForwarderController {
   async findForwarderById(
     @Param('id', ParseIntPipe) id: number,
   ): Promise<ForwarderResponseDto> {
-    return await this.forwarderService.findForwarderById(id);
+    return await this.forwarderService.findOne(id);
   }
 
   /**
@@ -165,7 +165,7 @@ export class ForwarderController {
     @CurrentUser() user: { id: number },
     @Body() dto: UpdateForwarderDto,
   ): Promise<ForwarderResponseDto> {
-    return await this.forwarderService.updateForwarder(id, dto, user.id);
+    return await this.forwarderService.update(id, dto, user.id);
   }
 
   /**
@@ -203,6 +203,6 @@ export class ForwarderController {
     @Param('id', ParseIntPipe) id: number,
     @CurrentUser() user: { id: number },
   ) {
-    return await this.forwarderService.deleteForwarder(id, user.id);
+    return await this.forwarderService.remove(id, user.id);
   }
 }

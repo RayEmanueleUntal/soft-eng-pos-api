@@ -10,6 +10,7 @@ import {
 } from 'class-validator';
 import { Type, Transform } from 'class-transformer';
 import { MovementType } from 'src/generated/prisma/enums';
+import { PaginationQueryDto } from 'src/common/dto';
 import { SortOrder } from 'src/common/enums';
 
 export enum StockMovementSortBy {
@@ -18,7 +19,10 @@ export enum StockMovementSortBy {
   DATE = 'date',
 }
 
-export class GetStockMovementsDto {
+export class GetStockMovementsDto extends PaginationQueryDto {
+  // page (default 1) is inherited from PaginationQueryDto.
+  // limit is re-declared below only to keep the stock movements default of 20.
+
   @ApiPropertyOptional({
     description: 'Filter by specific product ID',
     example: 12,
@@ -110,26 +114,16 @@ export class GetStockMovementsDto {
   sortOrder?: SortOrder = SortOrder.DESC;
 
   @ApiPropertyOptional({
-    description: 'Page number for pagination',
-    default: 1,
-    minimum: 1,
-  })
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  page?: number = 1;
-
-  @ApiPropertyOptional({
     description: 'Number of records per page',
     default: 20,
     minimum: 1,
     maximum: 100,
+    example: 20,
   })
   @IsOptional()
   @Type(() => Number)
   @IsInt()
   @Min(1)
   @Max(100)
-  limit?: number = 20;
+  limit: number = 20;
 }
