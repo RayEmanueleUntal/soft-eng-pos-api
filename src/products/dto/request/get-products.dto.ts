@@ -51,6 +51,34 @@ export class GetProductsDto extends PaginationQueryDto {
   @ApiProperty({ example: 'Stainless 304' })
   material?: string;
 
+  @ApiPropertyOptional({
+    example: 3,
+    description: 'Only products assigned to this bin location ID',
+  })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @IsPositive()
+  binId?: number;
+
+  @ApiPropertyOptional({
+    example: 'Aisle-01',
+    description:
+      'Only products in bins with this aisle number (exact match, case-insensitive)',
+  })
+  @IsOptional()
+  @IsString()
+  aisle_number?: string;
+
+  @ApiPropertyOptional({
+    example: 'Shelf-B',
+    description:
+      'Only products in bins with this shelf location (exact match, case-insensitive)',
+  })
+  @IsOptional()
+  @IsString()
+  shelf_location?: string;
+
   @IsOptional()
   @Transform(({ value }) => {
     if (value === 'true' || value === true) return true;

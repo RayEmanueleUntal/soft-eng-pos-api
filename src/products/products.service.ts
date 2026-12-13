@@ -37,6 +37,9 @@ export class ProductsService {
       thread,
       material,
       belowRop,
+      binId,
+      aisle_number,
+      shelf_location,
       sortBy = ProductSortBy.CREATED_AT,
       sortOrder = SortOrder.DESC,
     } = productsDto;
@@ -73,6 +76,22 @@ export class ProductsService {
     }
     if (material) {
       where.material_grade = { contains: material, mode: 'insensitive' };
+    }
+
+    // Bin location filters
+    if (binId) where.binId = binId;
+
+    const aisle = aisle_number?.trim();
+    const shelf = shelf_location?.trim();
+    if (aisle || shelf) {
+      const binFilter: Prisma.BinLocationWhereInput = {};
+      if (aisle) {
+        binFilter.aisle_number = { equals: aisle, mode: 'insensitive' };
+      }
+      if (shelf) {
+        binFilter.shelf_location = { equals: shelf, mode: 'insensitive' };
+      }
+      where.bin_location = { is: binFilter };
     }
 
     // C. Filter products at or below Reorder Point (ROP) using Prisma Field Reference
